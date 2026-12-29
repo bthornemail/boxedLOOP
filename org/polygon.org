@@ -1,0 +1,78 @@
+#+name: A Polygon With Three Sides
+#+begin_src svg
+  <svg height="220" width="500" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="100,10 150,190 50,190" style="fill:lime;stroke:purple;stroke-width:3" />
+</svg>
+#+end_src
+The points attribute defines the x and y coordinates for each corner of the polygon
+
+#+name:A Polygon With Four Sides
+#+begin_src svg
+  <svg height="260" width="500" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="220,10 300,210 170,250 123,234" style="fill:lime;stroke:purple;stroke-width:3" />
+</svg>
+#+end_src
+#+name: A Polyline Example
+#+begin_src svg
+<svg height="210" width="500" xmlns="http://www.w3.org/2000/svg">
+  <polyline points="0,0 50,150 100,75 150,50 200,140 250,140"
+  style="fill:none;stroke:green;stroke-width:3" />
+</svg>
+#+end_src
+
+#+name: A Polygon With Six Sides
+#+begin_src svg
+  <svg height="280" width="360" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="150,15 258,77 258,202 150,265 42,202 42,77"
+  style="fill:lime;stroke:purple;stroke-width:3" />
+</svg>
+#+end_src
+
+#+name: A Polygon Star
+#+begin_src svg
+  <svg height="210" width="500" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="100,10 40,198 190,78 10,78 160,198"
+  style="fill:lime;stroke:purple;stroke-width:5;" />
+</svg>
+#+end_src
+
+#+name: Another Polygon Star
+#+begin_src svg
+<svg height="210" width="500" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="100,10 40,198 190,78 10,78 160,198"
+  style="fill:lime;stroke:purple;stroke-width:5;fill-rule:evenodd;" />
+</svg>
+#+end_src
+The fill-rule attribute defines the algorithm to use to specify the inside part of a shape
+
+#+name: Another Polygon Star
+#+begin_src svg
+<svg width="350" height="60" xmlns="http://www.w3.org/2000/svg">
+  <text>
+    This is
+    <tspan font-weight="bold" fill="red">bold and red</tspan>
+  </text>
+  <path id="my_path" d="M 20,20 C 80,60 100,40 120,20" fill="none" />
+  <text>
+    <textPath href="#my_path">A curve.</textPath>
+  </text>
+  <style>
+    <![CDATA[
+      text {
+        dominant-baseline: hanging;
+        font: 28px Verdana, Helvetica, Arial, sans-serif;
+      }
+    ]]>
+  </style>
+
+  <style>
+    <![CDATA[
+      text {
+        dominant-baseline: hanging;
+        font: 28px Verdana, Helvetica, Arial, sans-serif;
+      }
+    ]]>
+  </style>
+</svg>
+#+end_src
+The fill-rule attribute defines the algorithm to use to specify the inside part of a shape

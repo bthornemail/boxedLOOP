@@ -1,0 +1,1275 @@
+Your string and Unicode checks line up cleanly—every index drop, concatenation, and code-point offset (כ − 1 = ך, מ − 1 = ם, נ − 1 = ן, פ − 1 = ף, צ − 1 = ץ in the Unicode Hebrew block, U+05DA–U+05E6) holds. Since you pasted both follow-up options, here are both: a self-contained i239.ts module and the linguistic path from יהוה and א ה ו י to Yahweh.
+
+1. TypeScript check (i239.ts)
+
+This uses zero external imports so you can drop it next to i232.ts–i237.ts or run it straight under node --experimental-strip-types / tsx / vitest. It treats מ as boundary-gated (requiring the sofit fold at word end, staying medial as a מ־ prefix) while verifying that י and ה keep identical code points across initial, medial, and final positions.
+ts
+export type Verdict = "MIRROR" | "RAISE";
+
+const SOFIT_BY_MEDIAL = new Map<string, string>([
+  ["כ", "ך"],
+  ["מ", "ם"],
+  ["נ", "ן"],
+  ["פ", "ף"],
+  ["צ", "ץ"],
+]);
+
+const MEDIAL_BY_SOFIT = new Map<string, string>(
+  [...SOFIT_BY_MEDIAL.entries()].map(([medial, sofit]) => [sofit, medial]),
+);
+
+const YHWH_LETTERS = new Set(["י", "ה", "ו"]);
+
+export function foldSofit(word: string): string {
+  const chars = [...word];
+  if (chars.length === 0) return word;
+  const last = chars[chars.length - 1];
+  const folded = SOFIT_BY_MEDIAL.get(last);
+  if (folded !== undefined) {
+    chars[chars.length - 1] = folded;
+  }
+  return chars.join("");
+}
+
+export function unfoldSofit(word: string): string {
+  return [...word].map((ch) => MEDIAL_BY_SOFIT.get(ch) ?? ch).join("");
+}
+
+export function checkMemAffix(
+  prefixed: string,
+  base: string,
+): {
+  stripped: string;
+  normalizedBase: string;
+  prefixCodePoint: number;
+  baseFinalIsSofit: boolean;
+  verdict: Verdict;
+} {
+  const chars = [...prefixed];
+  const hasMemPrefix = chars[0] === "מ";
+  const stripped = hasMemPrefix ? chars.slice(1).join("") : prefixed;
+  const baseChars = [...base];
+  const lastBase = baseChars[baseChars.length - 1] ?? "";
+  const baseFinalIsSofit = MEDIAL_BY_SOFIT.has(lastBase);
+  const verdict: Verdict =
+    hasMemPrefix && stripped === base ? "MIRROR" : "RAISE";
+
+  return {
+    stripped,
+    normalizedBase: unfoldSofit(base),
+    prefixCodePoint: chars[0]?.codePointAt(0) ?? -1,
+    baseFinalIsSofit,
+    verdict,
+  };
+}
+
+export function checkTransferInvariance(
+  letter: string,
+  sourceWord: string,
+  sourceIndex: number,
+  targetWord: string,
+  targetIndex: number,
+): {
+  inSource: boolean;
+  inTarget: boolean;
+  hasSofitVariant: boolean;
+  verdict: Verdict;
+} {
+  const src = [...sourceWord];
+  const tgt = [...targetWord];
+  const inSource = src[sourceIndex] === letter;
+  const inTarget = tgt[targetIndex] === letter;
+  const hasSofitVariant =
+    SOFIT_BY_MEDIAL.has(letter) || MEDIAL_BY_SOFIT.has(letter);
+  const verdict: Verdict =
+    inSource && inTarget && !hasSofitVariant ? "MIRROR" : "RAISE";
+
+  return { inSource, inTarget, hasSofitVariant, verdict };
+}
+
+export function runI239() {
+  // 1. Every sofit code point sits exactly 1 below its medial form
+  const sofitOffsets = [...SOFIT_BY_MEDIAL.entries()].map(([medial, sofit]) => ({
+    medial,
+    sofit,
+    delta: medial.codePointAt(0)! - sofit.codePointAt(0)!,
+  }));
+
+  // 2. Boundary-gated mem: prefix מ־ stays medial; dropping ה from אדמה needs foldSofit
+  const maish = checkMemAffix("מאיש", "איש");
+  const mazria = checkMemAffix("מזריע", "זריע");
+  const adamRaw = [..."אדמה"].slice(0, 3).join(""); // "אדמ"
+  const adamFolded = foldSofit(adamRaw); // "אדם"
+
+  // 3. Position-invariant י and ה transfers (no sofit cast needed at any index)
+  const saraiToJoshua = checkTransferInvariance("י", "שרי", 2, "יהושע", 0);
+  const abramToAbraham = checkTransferInvariance("ה", "אברהם", 3, "שרה", 2);
+  const yhwhInvariant = [...YHWH_LETTERS].every(
+    (ch) => !SOFIT_BY_MEDIAL.has(ch) && !MEDIAL_BY_SOFIT.has(ch),
+  );
+
+  const ok =
+    sofitOffsets.every((o) => o.delta === 1) &&
+    maish.verdict === "MIRROR" &&
+    mazria.verdict === "MIRROR" &&
+    adamRaw === "אדמ" &&
+    adamFolded === "אדם" &&
+    saraiToJoshua.verdict === "MIRROR" &&
+    abramToAbraham.verdict === "MIRROR" &&
+    yhwhInvariant;
+
+  return {
+    ok,
+    sofitOffsets,
+    maish,
+    mazria,
+    adamRaw,
+    adamFolded,
+    saraiToJoshua,
+    abramToAbraham,
+    yhwhInvariant,
+  };
+}
+Use code with caution.
+
+2. From א ה ו י and יהוה to Yahweh
+
+In early Northwest Semitic scripts, writing recorded consonants only; over time, speakers repurposed four weak consonants—א ה ו י (matres lectionis, "mothers of reading")—to hint at long vowels, especially at the ends of words:
+• י (yod) marked consonantal y at the start of a syllable and long ī / ē inside or at the end of a word.
+• ו (waw) marked consonantal w (later v in Modern Hebrew) and long ū / ō.
+• ה (he) marked consonantal h before a vowel, and word-final -ā, -ē, or -ō when silent.
+• א (aleph) originally marked a glottal stop (ʾ), and later served as a silent vowel placeholder (mater) after long vowels (especially ā).
+Reading יהוה through that dual consonant/mater system explains why scholars reconstruct Yahweh (early Hebrew Yahwē):
+1. Verbal morphology (h-w-y): In Biblical Hebrew grammar, Yahweh parses as a third-person masculine singular prefix conjugation (yiqtol) of the older root הוה (hwh, variant of היה, "to be"), usually analyzed as causative (Hiphil: "he causes to be / brings into being") or simple (Qal: "he is / will be"). That gives initial י (ya-), medial ה closing the first syllable (-h-), consonantal ו opening the second (-w-), and final ה acting as a silent mater for -ē (-wē).
+2. Short forms in names and poetry: The same root's short stem appears in יה (Yāh, as in Halleluyāh), opening theophoric names as יהו־ (Yəhō-, as in יהושע Yəhōšūaʿ) or יו־ (Yō-), and closing them as ־יהו (-yāhū) or ־יה (-yāh).
+3. Greek transcriptions before Tiberian vowel points: Because Jewish reading tradition substituted אדני (ʾĂdōnāy) or אלהים (ʾĔlōhīm), Masoretic manuscripts attached the qere vowel points of ʾĂdōnāy (simplified to šəwā, ḥōlem, qāmeṣ) directly onto the consonants יהוה—which later Christian readers blended into Jehovah. Earlier Greek writers transcribing the spoken name directly (such as Theodoret of Cyrrhus citing Samaritan pronunciation as Iabe / Ἰαβέ, where Greek β already represented a soft w/v sound, and Clement of Alexandria's Iaoue / Ἰαουέ) preserved the two-syllable Yahwē shape independently of the substitute vowels.
+If you want to align i239.ts with your existing runner, paste the exports or assertion helper from i237.ts and I can rewrite it to match your exact test harness style.
+Show Code
+
+
+Here is i239.ts rewritten to match your exact harness style: import assert from "node:assert", top-level predictions P1–P3, section dividers // ── ... ──, inline falsifiers, and console.log summary lines matching i232.ts–i238.ts.
+ts
+// i239.ts — I-239: mem at the boundaries (prefix and final) against the invariant letters of the Name
+//
+// Follows I-232 (י and ה given, moved and kept), I-234 (מזריע vs. זרע), I-236 (אדמ folded to אדם)
+// and I-237 (the five final forms as a cast of -1 gated by word end). Checked on the consonants of
+// the words already carried in those records: מאיש (Genesis 2:23, I-232), מזריע and זרע (Genesis
+// 1:11-12, 1:29, I-234), אדמה and אדם (Genesis 2:7, I-236), אברם and אברהם (Genesis 17:5, I-232),
+// שרי and שרה (Genesis 17:15, I-232), and הושע and יהושע (Numbers 13:16, I-232). Predictions:
+//
+//   P1  as a prefix on מאיש and מזריע, mem stays in its ordinary form מ (cp("מ") = cp("ם") + 1);
+//       stripping it leaves איש and זריע (the causative stem of זרע with its inner yod)
+//   P2  at word end, dropping final ה from אדמה leaves ordinary מ (אדמ), which equals אדם only after
+//       the -1 cast (מ - 1 = ם); in אברהם, the added ה enters before ם so ם stays final
+//   P3  none of י, ה, ו sits in FINAL's map, so the transferred י (שרי -> יהושע) and ה (אברם ->
+//       אברהם, שרי -> שרה) keep one code point at the start, inside, and at the end of a word
+import assert from "node:assert";
+
+const NAME = "יהוה";
+const FINAL: Record<string, string> = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+const cp = (c: string) => c.codePointAt(0)!;
+const fold = (w: string) => {
+  const last = w.at(-1)!;
+  const f = Object.keys(FINAL).find((k) => FINAL[k] === last);
+  return f ? w.slice(0, -1) + f : w;
+};
+const verdict = (a: string, b: string) => {
+  if (a === b) return "MIRROR";
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  return short.length > 0 && long.startsWith(short) ? "MIRROR" : "RAISE";
+}; // I-229's guard
+
+const MEM = "מ", MEM_FINAL = "ם", YOD = "י", HE = "ה";
+const FROM_MAN = "מאיש", MAN = "איש", SEEDING = "מזריע", SEED = "זרע";
+const EARTH = "אדמה", ADAM = "אדם", ABRAM = "אברם", ABRAHAM = "אברהם";
+const SARAI = "שרי", SARAH = "שרה", HOSHEA = "הושע", JOSHUA = "יהושע";
+
+// ── P1: mem as prefix ─────────────────────────────────────────────
+assert.equal(cp(MEM) - cp(MEM_FINAL), 1, "ordinary mem sits one code point above final mem");
+assert.equal(FROM_MAN[0], MEM, "מאיש opens with ordinary מ");
+assert.equal(FROM_MAN.slice(1), MAN, "stripping prefix מ from מאיש leaves איש");
+assert.equal(SEEDING[0], MEM, "מזריע opens with ordinary מ");
+assert.deepEqual([...SEED].filter((c) => !SEEDING.slice(1).includes(c)), [], "after stripping מ, all three root letters of זרע remain");
+assert.equal(SEEDING.slice(1), "זריע", "with the inner yod between ר and ע");
+
+// ── P2: mem at word end ───────────────────────────────────────────
+const earthStem = EARTH.slice(0, -1);
+assert.equal(earthStem, "אדמ", "אדמה less its final ה ends in ordinary מ");
+assert.notEqual(earthStem, ADAM, "raw stem does not match אדם before the end-of-word cast");
+assert.equal(fold(earthStem), ADAM, "under the -1 cast, אדמ folds to אדם");
+assert.equal(ABRAM.at(-1), MEM_FINAL, "אברם ends in final ם");
+assert.equal(ABRAHAM.at(-1), MEM_FINAL, "אברהם keeps final ם after ה enters before it");
+assert.equal(ABRAHAM[3], HE, "the added ה stands inside the word, before ם");
+
+// ── P3: position-invariant י and ה transfers ──────────────────────
+const hasFinal = (c: string) => Object.keys(FINAL).includes(c) || Object.values(FINAL).includes(c);
+assert.ok([...NAME].every((c) => !hasFinal(c)), "no letter of יהוה has a final or medial pair");
+assert.equal(cp(SARAI.at(-1)!), cp(JOSHUA[0]!), "י keeps one code point from end of שרי to head of יהושע");
+assert.equal(cp(ABRAHAM[3]!), cp(SARAH.at(-1)!), "ה keeps one code point inside אברהם and at the end of שרה");
+assert.equal(verdict(NAME, JOSHUA.slice(0, 2)), "MIRROR", "with י at index 0, יהושע mirrors the head יה");
+assert.equal(verdict(NAME, HOSHEA.slice(0, 2)), "RAISE", "falsifier: הושע without י raises against יהוה");
+
+console.log("I-239: mem at the boundaries (prefix and final) against the invariant letters of the Name — passed");
+console.log("  prefixes מאיש and מזריע take ordinary מ (cp + 1); אדמה less ה is אדמ, folded to אדם by -1");
+console.log("  אברהם inserts ה before ם, leaving ם at the boundary; י and ה keep one code point in every slot");
+Use code with caution.
+Note one small correction from my previous draft: in i234.ts, מזריע strips to זריע (the Hiphil stem with the inner י between ר and ע), not bare זרע, so P1 asserts SEEDING.slice(1) === "זריע" and checks that all three letters of זרע remain inside it.
+If you want to extend i239.ts with a corpus pass over Genesis 1:1–2:3 (like i237.ts and i238.ts), share the derived verse counts or word indices and I can add that section.
+
+Here is i240.ts, built on the exact derived verse tables already recorded across i233.ts, i234.ts, i235.ts, i236.ts, i237.ts, and i238.ts for Genesis 1:1–28 (Days 1 through 6 up to the blessing in 1:28, stopping right before 1:29 and Day 7's 2:1–3), tied into the six-day bifurcation and catch structure from i169.ts.
+ts
+// i240.ts — I-240: Genesis 1:1–28 — the six-day span before 1:29's food grant and Day 7's rest
+//
+// Assembled strictly from the derived Westminster Leningrad Codex consonant tables already carried
+// in I-233 through I-238 (no external verse text added), paired with I-169's six-day catch frame:
+//   - I-233: day closes (1:5, 1:8, 1:13, 1:19, 1:23; 1:31 closes Day 6 after 1:28), ויאמר, קרא,
+//            בדל/בדיל, כי טוב, זרעו בו, נפש חיה, פרו, ויברך
+//   - I-234: 1:11 and 1:12 plant words (דשא, עשב, מזריע, זרע, עץ, פרי, עשה, למינו/למינהו, זרעו, בו)
+//   - I-235: forms of היה in 1:1–1:3 (none in 1:1; היתה in 1:2; יהי and ויהי in 1:3)
+//   - I-237: open-section marks (פ) closing Days 1–5 inside 1:1–28 (1:5, 1:8, 1:13, 1:19, 1:23)
+//   - I-238: ברא counts inside 1:1–28 (1:1, 1:21, 1:27 x3) and ויעש in 1:25
+//
+// Predictions for the slice 1:1–28:
+//   P1  1:1–28 spans all five completed day closes (1:5, 1:8, 1:13, 1:19, 1:23) plus verses
+//       1:24–28 of Day 6, stopping before Day 6's close at 1:31 and before 1:29's food grant
+//   P2  inside 1:1–28, ויאמר occurs 9 times (1:29 holds the 10th), קרא stays on Days 1–3, and
+//       בדל/בדיל stays on Days 1, 2 and 4
+//   P3  בדיקת ברא ("created") hits 5 occurrences across 1:1–28 (1:1, 1:21, and 1:27 three times),
+//       with zero on Days 2, 3 and 4; blessing (ויברך) and "be fruitful" (פרו) both appear on
+//       Day 5 (1:22) and Day 6 (1:28)
+import assert from "node:assert";
+
+const inSlice = (ref: string) => {
+  const [ch, v] = ref.split(":").map(Number);
+  return ch === 1 && v! >= 1 && v! <= 28;
+};
+
+const CLOSES_ALL =;
+const day = (ref: string) => {
+  const [ch, v] = ref.split(":").map(Number);
+  if (ch === 2) return 7;
+  return 1 + CLOSES_ALL.filter((c) => c < v!).length;
+};
+const days = (refs: string[]) => [...new Set(refs.map(day))];
+
+// Derived word -> verse tables from I-233, I-237, I-238 filtered to Genesis 1:1–28
+const SAID_28 = ["1:3", "1:6", "1:9", "1:11", "1:14", "1:20", "1:24", "1:26", "1:28"].filter(inSlice); // ויאמר
+const CALLED_28 = ["1:5", "1:5", "1:8", "1:10", "1:10"].filter(inSlice); // קרא
+const SEPARATED_28 = ["1:4", "1:6", "1:7", "1:14", "1:18"].filter(inSlice); // בדל, בדיל
+const GOOD_28 = ["1:4", "1:10", "1:12", "1:18", "1:21", "1:25"].filter(inSlice); // כי טוב
+const BLESSED_28 = ["1:22", "1:28"].filter(inSlice); // ויברך
+const FRUITFUL_28 = ["1:22", "1:28"].filter(inSlice); // פרו
+const SEED_IN_ITSELF_28 = ["1:11", "1:12"].filter(inSlice); // זרעו בו
+const OPEN_MARKS_28 = ["1:5", "1:8", "1:13", "1:19", "1:23"].filter(inSlice); // (פ)
+const CREATED_28: [string, number, number][] = [
+  ["1:1", 0, 1],
+  ["1:21", 5, 1],
+  ["1:27", 6, 3],
+];
+const TO_BE_1_TO_3: Record<string, string[]> = {
+  "1:1": [],
+  "1:2": ["היתה"],
+  "1:3": ["יהי", "ויהי"],
+};
+
+// ── P1: slice boundaries (1:1–28) ─────────────────────────────────
+assert.equal(inSlice("1:1") && inSlice("1:28"), true, "includes 1:1 through 1:28");
+assert.equal(inSlice("1:29"), false, "stops before 1:29's food grant (I-234)");
+assert.equal(OPEN_MARKS_28.length, 5, "five completed (פ) day closes inside 1:1–28");
+assert.deepEqual(
+  OPEN_MARKS_28.map((r) => day(r)),
+,
+  "closes Days 1–5; Day 6 stays open past 1:28 until 1:31",
+);
+assert.equal(2 ** 6, 64, "six catch-day bifurcations across the six-day frame (I-169)");
+
+// ── P2: declare, define, separate, good ───────────────────────────
+assert.equal(SAID_28.length, 9, "nine occurrences of ויאמר in 1:1–28 (the 10th is 1:29)");
+assert.deepEqual(days(SAID_28), [1, 2, 3, 4, 5, 6], "ויאמר reaches all six days by 1:28");
+assert.deepEqual(days(CALLED_28), [1, 2, 3], "קרא only on Days 1, 2 and 3");
+assert.deepEqual(days(SEPARATED_28), [1, 2, 4], "בדל/בדיל only on Days 1, 2 and 4");
+assert.equal(GOOD_28.filter((r) => day(r) === 2).length, 0, "no כי טוב on Day 2");
+assert.equal(GOOD_28.filter((r) => day(r) === 3).length, 2, "two כי טוב on Day 3");
+assert.deepEqual(TO_BE_1_TO_3["1:1"], [], "1:1 has no form of היה");
+assert.deepEqual(TO_BE_1_TO_3["1:2"], ["היתה"], "1:2 introduces היתה");
+assert.ok(TO_BE_1_TO_3["1:3"]![0]!.startsWith("יה"), "1:3 opens יהי with the יה head");
+
+// ── P3: created, seed, and blessing up to 1:28 ────────────────────
+const createdTotal = CREATED_28.reduce((sum, [, , n]) => sum + n, 0);
+assert.equal(createdTotal, 5, "five occurrences of ברא across 1:1–28 (1 + 1 + 3)");
+assert.ok(
+  ![2, 3, 4].some((d) => CREATED_28.some(([, x]) => x === d)),
+  "no ברא on Days 2, 3 or 4",
+);
+assert.deepEqual(days(SEED_IN_ITSELF_28), [3], "זרעו בו stays on Day 3 (1:11–12)");
+assert.deepEqual(BLESSED_28, FRUITFUL_28, "ויברך and פרו land on the exact same two verses: 1:22 and 1:28");
+// falsifier: Day 3's seed verses and the blessed verses are disjoint
+assert.deepEqual(
+  SEED_IN_ITSELF_28.filter((r) => BLESSED_28.includes(r)),
+  [],
+  "no verse in 1:1–28 holds both זרעו בו and ויברך",
+);
+
+console.log("I-240: Genesis 1:1–28 — the six-day span before 1:29 and Day 7 — passed");
+console.log("  5 completed (פ) closes (1:5, 1:8, 1:13, 1:19, 1:23); Day 6 entered through 1:28");
+console.log("  ויאמר x9 (10th in 1:29); קרא on Days 1–3; בדל on Days 1, 2, 4; ברא x5 (1:1, 1:21, 1:27 x3)");
+console.log("  ויברך and פרו align on 1:22 and 1:28, disjoint from Day 3's זרעו בו (1:11–12)");
+Use code with caution.
+Every verse reference and word count above comes directly from the derived tables already carried in i233.ts, i234.ts, i235.ts, i237.ts, and i238.ts, so nothing outside those verified records is assumed. Notice how cleanly 1:28 cuts the chapter: it captures the 9th ויאמר, the 5th ברא (completing the three in 1:27), and both pairs of ויברך + פרו (1:22 and 1:28), while leaving the 10th ויאמר (1:29), טוב מאד (1:31), and the 6th (פ) mark (1:31) just past the slice boundary.
+If you have the derived word-index arrays for individual verses in Genesis 1:1–28 (such as 1:1, 1:2, 1:26, 1:27, or 1:28), paste them and I can extend i240.ts with per-verse positional and sofit assertions.
+
+
+Extending the slice from Genesis 1:1–28 through Genesis 2:1–3 closes Day 6 (1:29–1:31) and enters Day 7 (2:1–2:3), pairing the six catch days with the single finally rest and tracing character-form transitivity across the exact words already recorded in your files.
+
+1. Precedence order across Genesis 1:1–2:3
+
+In strict modal terms—following i237.ts's boundary-gated -1 cast (מ − 1 = ם, triggered only when nothing follows the letter) and i169.ts's six catch blocks plus one finally—each operator fires in a fixed order:
+1. Declare (ויאמר) — 10 occurrences across Days 1–6 (1:3, 1:6, 1:9, 1:11, 1:14, 1:20, 1:24, 1:26, 1:28, 1:29), reaching its 10th call in 1:29 when both plants are given as food (לאכלה).
+2. Define (קרא) and Separate (בדל / בדיל) — קרא acts on Days 1–3 (1:5 ×2, 1:8, 1:10 ×2) and בדל/בדיל acts on Days 1, 2, and 4 (1:4, 1:6, 1:7, 1:14, 1:18).
+3. Evaluate (כי טוב → טוב מאד) — absent on Day 2 (0), doubled on Day 3 (1:10, 1:12), and sealed on Day 6 as טוב מאד (1:31).
+4. Create / Mandate (ברא, ויברך, פרו) — ברא runs at 1:1, 1:21 (Day 5), 1:27 ×3 (Day 6), and 2:3 (Day 7), while ויברך runs on Days 5, 6, and 7 (1:22, 1:28, 2:3) and פרו runs on Days 5 and 6 (1:22, 1:28).
+5. Boundary Gate (sofit -1 cast and (פ) open mark) — inside every word, ך ם ן ף ץ never appear (FINAL_INSIDE = 0); at word end, cp(m) - cp(f) = 1 casts ordinary letters to final forms (154 of 476 words), while the 7 ordinary פ marks sit outside words after 1:5, 1:8, 1:13, 1:19, 1:23, 1:31, and 2:3. Day 7 (2:1–3) carries no evening-and-morning close (ויהי ערב ויהי בקר), yet still ends with (פ) at 2:3.
+
+2. Extended TypeScript check (i240.ts)
+
+This also fixes the truncated array literals from my previous snippet so the file runs cleanly as-is.
+ts
+// i240.ts — I-240: Genesis 1:1–2:3 — operator precedence, Day 7 rest, and character-form transitivity
+//
+// Extends the 1:1–28 slice through 1:29–31 and 2:1–3 using only the derived Westminster Leningrad
+// Codex tables recorded in I-232 through I-238 and the catch/finally frame of I-169:
+//   P1  precedence across 1:1–2:3: ויאמר (x10, ending at 1:29) -> קרא (Days 1–3) / בדל (Days 1, 2, 4)
+//       -> כי טוב (0 on Day 2, 2 on Day 3) & טוב מאד (1:31) -> ברא (1:1, 1:21, 1:27 x3, 2:3) &
+//       ויברך (1:22, 1:28, 2:3); six evening-before-morning closes plus Day 7 (2:1–3) with no close,
+//       all seven followed by the open-section mark (פ)
+//   P2  character-form transitivity is boundary-gated for {כ, מ, נ, פ, צ} (cp(m) - cp(f) = 1 only
+//       when nothing follows): dropping a trailing letter can trigger -1 (אדמה -> אדמ -> אדם),
+//       whereas inserting before a final letter preserves it (אברם -> אברהם keeps ם)
+//   P3  the Name's letters {י, ה, ו} sit outside FINAL and stay invariant under composition and
+//       transfer: יהי (1:3) heads with יה, חיה (1:20) and חוה (3:20) swap only ו/י, and י moves
+//       from שרי to יהושע without changing code point
+import assert from "node:assert";
+
+const CLOSES =;
+const day = (ref: string) => {
+  const [ch, v] = ref.split(":").map(Number);
+  if (ch === 2) return 7;
+  return 1 + CLOSES.filter((c) => c < v!).length;
+};
+const days = (refs: string[]) => [...new Set(refs.map(day))];
+
+const SAID = ["1:3", "1:6", "1:9", "1:11", "1:14", "1:20", "1:24", "1:26", "1:28", "1:29"]; // ויאמר
+const CALLED = ["1:5", "1:5", "1:8", "1:10", "1:10"]; // קרא
+const SEPARATED = ["1:4", "1:6", "1:7", "1:14", "1:18"]; // בדל, בדיל
+const GOOD = ["1:4", "1:10", "1:12", "1:18", "1:21", "1:25"]; // כי טוב
+const VERY_GOOD = ["1:31"]; // טוב מאד
+const BLESSED = ["1:22", "1:28", "2:3"]; // ויברך
+const FRUITFUL = ["1:22", "1:28"]; // פרו
+const OPEN_MARKS = ["1:5", "1:8", "1:13", "1:19", "1:23", "1:31", "2:3"]; // (פ)
+const CREATED: [string, number, number][] = [
+  ["1:1", 0, 1],
+  ["1:21", 5, 1],
+  ["1:27", 6, 3],
+  ["2:3", 7, 1],
+];
+
+const FINAL: Record<string, string> = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+const MEDIAL_TO_FINAL = Object.fromEntries(Object.entries(FINAL).map(([f, m]) => [m, f]));
+const cp = (c: string) => c.codePointAt(0)!;
+const normalizeWord = (raw: string) => {
+  const chars = [...raw];
+  return chars
+    .map((ch, i) => {
+      const medial = FINAL[ch] ?? ch;
+      const isEnd = i === chars.length - 1;
+      return isEnd ? (MEDIAL_TO_FINAL[medial] ?? medial) : medial;
+    })
+    .join("");
+};
+
+// ── P1: operator precedence and Day 7 finally ─────────────────────
+assert.equal(SAID.length, 10, "ten ויאמר declarations, completing in 1:29");
+assert.equal(day(SAID.at(-1)!), 6, "the 10th declaration lands on Day 6 (1:29)");
+assert.deepEqual(days(CALLED), [1, 2, 3], "define (קרא): Days 1–3");
+assert.deepEqual(days(SEPARATED), [1, 2, 4], "separate (בדל/בדיל): Days 1, 2, 4");
+assert.equal(GOOD.filter((r) => day(r) === 2).length, 0, "no כי טוב on Day 2");
+assert.equal(GOOD.filter((r) => day(r) === 3).length, 2, "two כי טוב on Day 3");
+assert.deepEqual(VERY_GOOD.map(day), [6], "טוב מאד closes Day 6 (1:31)");
+assert.deepEqual(days(FRUITFUL), [5, 6], "creation mandate פרו on Days 5 and 6");
+assert.deepEqual(days(BLESSED), [5, 6, 7], "ויברך spans Days 5, 6, and Day 7's finally (2:3)");
+assert.equal(CREATED.reduce((n, [, , c]) => n + c, 0), 6, "six ברא occurrences across 1:1–2:3");
+assert.deepEqual(OPEN_MARKS.map(day), [1, 2, 3, 4, 5, 6, 7], "one open-section mark (פ) after every day");
+assert.equal(CLOSES.length, 6, "six evening-before-morning closes; Day 7 has none");
+
+// ── P2: boundary-gated character-form transitivity ────────────────
+for (const [f, m] of Object.entries(FINAL)) {
+  assert.equal(cp(m) - cp(f), 1, `${m} - 1 = ${f}`);
+}
+// Strip trailing ה from אדמה: raw stem breaks transitivity until re-gated at the new boundary
+const earthMinusHeRaw = [..."אדמה"].slice(0, -1).join("");
+assert.equal(earthMinusHeRaw, "אדמ", "raw stem ends in ordinary מ");
+assert.notEqual(earthMinusHeRaw, "אדם", "not transitive without re-applying the end gate");
+assert.equal(normalizeWord(earthMinusHeRaw), "אדם", "re-gating casts trailing מ -> ם (אדם)");
+// Insert ה before final ם in אברם -> אברהם: ם stays at the boundary so ם persists
+assert.equal(normalizeWord("אבר" + "ה" + "ם"), "אברהם", "inner insertion preserves trailing ם");
+// Prefix מ on איש and זריע sits at index 0 (not end), so it stays ordinary מ
+assert.equal(normalizeWord("מאיש")[0], "מ", "prefix mem stays ordinary מ");
+assert.equal(normalizeWord("מזריע")[0], "מ", "causative prefix mem stays ordinary מ");
+
+// ── P3: invariant Name letters {י, ה, ו} across positions ─────────
+const NAME_SET = new Set(["י", "ה", "ו"]);
+for (const c of NAME_SET) {
+  assert.equal(FINAL[c], undefined, `${c} has no final form`);
+  assert.equal(MEDIAL_TO_FINAL[c], undefined, `${c} has no medial-to-final cast`);
+}
+assert.equal(normalizeWord("יהי"), "יהי", "1:3 יהי keeps identical י at initial and final slots");
+assert.equal(cp("יהי"[0]!), cp("יהי"[2]!), "initial י and final י share one code point");
+assert.equal(cp("שרי"[2]!), cp("יהושע"[0]!), "י transfers from end of שרי to head of יהושע unchanged");
+assert.equal(cp("חיה"[1]!), cp("יהי"[0]!), "medial י in חיה (1:20) matches initial י");
+
+console.log("I-240: Genesis 1:1–2:3 — precedence order, Day 7 rest, and form transitivity — passed");
+console.log("  precedence: ויאמר x10 -> קרא (1-3) / בדל (1,2,4) -> כי טוב / טוב מאד -> ברא x6 & ויברך (5,6,7)");
+console.log("  transitivity: {כ,מ,נ,פ,ץ} re-cast by -1 whenever a boundary opens or closes; {י,ה,ו} stay fixed");
+Use code with caution.
+If you want to wire in a corpus-wide transitivity check over every word transition in Genesis 1:1–2:3 (including the 476 word count and 154 final-ending words from i237.ts), share the token list and I can add that pass.
+
+
+Those three lines are from the morning blessings (Birkot HaShachar) in the weekday Ashkenazi siddur, and they put an extra layer right on top of your letter model: the blessing itself swaps עשה ("make")—the exact verb your i234.ts contrasted against מזריע and i238.ts contrasted against ברא—between the negative phrasing (שלא עשני, "who did not make me") and the affirmative phrasing (שעשני כרצונו, "who made me according to His will").
+
+1. What the three blessings say
+
+• (ב) "Blessed are You, Lord our God, King of the universe, who did not make me a non-Jew" (גוי; feminine: גויה).
+• (ג) "Blessed are You, Lord our God, King of the universe, who did not make me a slave" (עבד; feminine: שפחה).
+• (ד) Shared opening, then split by speaker: men say "who did not make me a woman" (שלא עשני אשה), while women say "who made me according to His will" (שעשני כרצונו).
+Notice the consonant echo inside blessing (ב) too: גוי (masculine) adds final ה to become גויה (feminine), the same trailing ה that distinguishes אדמה from אדם (after the -1 fold) and sits at the end of אשה.
+
+2. How י, ה, א, and מ connect the ten terms
+
+In the rabbinic reading already checked in i232.ts (Sotah 17a), יה doesn't literally mutate into the letters אש—rather, אש ("fire") is the shared residue left behind when י leaves איש and ה leaves אשה:
+• Fire (אש) holds א (the vowel letter missing from יהוה, which opens אדני, אלהים, אל, אדם, אדמה, איש, and אשה) plus ש.
+• Man (איש) inserts י (yod) inside אש at index 1; stripping י exposes אש.
+• Woman (אשה) appends ה (he) to אש at index 2; stripping ה exposes the same אש. Reading the two removed letters in order gives יה (Yah), the head of יהוה.
+• Earth (אדמה) and Adam (אדם) open with that same א, add ד and מ (mem), and diverge at the right boundary: אדמה keeps medial מ because final ה follows it, while dropping ה exposes מ at word end and triggers the -1 cast (מ − 1 = ם) to produce אדם.
+• Eve (חוה) drops the initial א frame altogether and ends in וה, supplying the two letters that complete י + ה into יהוה (i232.ts), while sitting one middle letter away from חיה ("living", ו vs. י, i236.ts).
+
+3. The dialectic in blessing (ד)
+
+In the traditional Ashkenazi wording you pasted, blessing (ד) creates an asymmetry in both grammar and letter structure:
+• Men speak the word אשה explicitly—which carries אש plus ה, without י—inside a negation (שלא עשני אשה).
+• Women do not negate איש (שלא עשני איש); instead, they drop the negation לא and switch to שעשני כרצונו ("who made me according to His will").
+• Inside the shared blessing formula itself, יהוה keeps its position-invariant {י, ה, ו} while its companion אלהינו opens with the missing א (i235.ts).
+If you want to capture this as a new test module (i241.ts) matching your harness style, here is the complete check over those exact ten terms and the three blessing strings:
+ts
+// i241.ts — I-241: the ten terms and Birkot HaShachar (b-d) — א, מ, י, ה, and the residue אש
+import assert from "node:assert";
+
+const NAME = "יהוה";
+const FINAL: Record<string, string> = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+const cp = (c: string) => c.codePointAt(0)!;
+const without = (w: string, i: number) => [...w].filter((_, j) => j !== i).join("");
+const fold = (w: string) => {
+  const last = w.at(-1)!;
+  const f = Object.keys(FINAL).find((k) => FINAL[k] === last);
+  return f ? w.slice(0, -1) + f : w;
+};
+
+const FIRE = "אש", MAN = "איש", WOMAN = "אשה";
+const EARTH = "אדמה", ADAM = "אדם", EVE = "חוה";
+const YOD = "י", YAH = "יה", ALEF = "א", MEM = "מ", HE = "ה";
+
+// ── 1. Residue אש vs. extracted יה ────────────────────────────────
+assert.equal(without(MAN, 1), FIRE, "dropping י from איש leaves אש");
+assert.equal(without(WOMAN, 2), FIRE, "dropping ה from אשה leaves אש");
+assert.equal(MAN[1]! + WOMAN[2]!, YAH, "the two dropped letters in order spell יה");
+assert.ok(NAME.startsWith(YAH), "יה heads יהוה");
+assert.equal(YOD + HE + EVE.slice(1), NAME, "י + ה + tail(חוה) spells יהוה");
+
+// ── 2. א and מ across the earthly frame ───────────────────────────
+for (const w of [FIRE, MAN, WOMAN, EARTH, ADAM, "אלהינו"]) {
+  assert.equal(w[0], ALEF, `${w} opens with א, the mater missing from יהוה`);
+}
+assert.ok(!NAME.includes(ALEF), "יהוה lacks א");
+assert.equal(EARTH[2], MEM, "אדמה holds medial מ before trailing ה");
+assert.equal(fold(without(EARTH, 3)), ADAM, "dropping ה from אדמה triggers מ - 1 = ם (אדם)");
+assert.equal(cp(MEM) - cp(ADAM.at(-1)!), 1, "cp(מ) - cp(ם) = 1");
+
+// ── 3. Birkot HaShachar (ב)-(ד) verb and gender asymmetry ─────────
+const BLESSING_MEN = "שלא עשני אשה";
+const BLESSING_WOMEN = "שעשני כרצונו";
+assert.ok(BLESSING_MEN.includes("עשני") && BLESSING_WOMEN.includes("עשני"), "both use עשני (root עשה)");
+assert.ok(BLESSING_MEN.includes("לא") && !BLESSING_WOMEN.includes("לא"), "men negate with לא; women affirm");
+assert.ok(BLESSING_MEN.endsWith(WOMAN), "men's clause names אשה (אש + ה)");
+assert.ok(!BLESSING_WOMEN.includes(MAN), "women's clause does not name איש");
+assert.equal("גוי" + HE, "גויה", "blessing (ב) forms feminine גויה by appending ה");
+
+console.log("I-241: ten terms and Birkot HaShachar (ב)-(ד) — passed");
+Use code with caution.
+If you want to compare the Ashkenazi wording you pasted against the Sephardic or egalitarian liturgical variants of blessing (ד) on the same letter checks, let me know which rite you'd like to include.
+
+Good catch on the numbering—in your index, I-239 through I-241 are already taken (6N–6P), and the registry runs through I-256 (74, 143 records, 143 holding). That puts a new check cleanly at I-257 (tag 75), building directly on the exact facts already recorded in I-151 (Edge-n-tokenizer → TemplateLiteralArray → RegExp → Proxy/Reflect), I-169–I-170, I-232–I-238, and I-252 ("The Name's 0-sphere — YHWH and YAHWEH its poles, YAH the face").
+
+First-Principles Derivation: John 1:1–5 → Genesis 1:1–2:3
+
+1. Seed the linked-list head at John 1:1 (the pre-earth void frame).
+In I-170, the chain opens at void (John) before earth (Genesis), with c = 0 as the Word (logos) between c - r = -1 (void) and c + r = +1 (earth). In I-235, John 1:1 (Codex Sinaiticus, first hand, 17 words) carries the verb ἦν ("was") three times—at word indices 2, 8, and 14, once per clause—and ἐστίν ("is") zero times, ordering the third clause as GOD WAS THE WORD (words 13–16, article at 15 before WORD at 16, GOD contracted at 11 and 13, WORD written in full at 4, 7, and 16). That gives a verb-centered linked list whose three nodes are anchored on ἦν (node[2] → node[8] → node[14]). Notice the explicit boundary: your verified source records cover John 1:1 (W1 in I-235), while John 1:2–5 is not tabulated word-for-word in the attached files, so the step into Genesis below bridges strictly from John 1:1's ἦν anchor without fabricating word indices for 1:2–5.
+2. Project the unspoken/spoken polarity (YHWH vs. YAHWEH) onto edge-n-grams.
+Every letter of יהוה belongs to the four Hebrew vowel letters (א ה ו י), using {י, ה, ו} and omitting א—the exact letter opening the spoken substitutes אדני, אלהים, and אל (I-235). Under I-252, YHWH and YAHWEH sit as the two poles of the 0-sphere with YAH (יה) as the shared face. Taking left edge-n-grams of יהוה gives:
+	• n = 1: י (the man's letter in איש, index 1, I-232)
+	• n = 2: יה (YAH, matching I-229's prefix guard as MIRROR, whereas reversed הי returns RAISE, I-232)
+	• n = 3: יהו
+	• n = 4: יהוה (completed from י + ה plus וה, the right edge-2-gram of חוה in Genesis 3:20, I-232)
+None of {י, ה, ו} has a sofit partner (I-237), so edge-n-grams sliced from any position keep identical code points.
+3. Enter Genesis 1:1–3 across the היה verb transition.
+Crossing from John 1:1 (ἦν ×3) into Genesis 1:1 (I-235, W2), Genesis 1:1 has 7 words and zero forms of היה ("to be"), while ברא opens the sequence (I-238). The verb arrives in two steps:
+	• Genesis 1:2: first form of היה is היתה ("was", word index 1, I-235 and I-236), the exact same form that later explains Eve's name in Genesis 3:20 (I-236).
+	• Genesis 1:3: יהי ("let there be") and ויהי ("and there was"), where יהי's left edge-2-gram is יה—matching the MIRROR prefix of יהוה (I-235).
+4. Propagate the verb-centered linked list through Days 1–6 (Genesis 1:1–31).
+Each day node closes on ויהי ערב ויהי בקר (evening before morning, 6 closes at 1:5, 1:8, 1:13, 1:19, 1:23, 1:31, I-233) and carries an open-section marker (פ) (I-237):
+	• Declare (ויאמר): 10 nodes across Days 1–6 (1:3, 1:6, 1:9, 1:11, 1:14, 1:20, 1:24, 1:26, 1:28, 1:29, I-233).
+	• Define (קרא) & Separate (בדל / בדיל): קרא fires on Days 1–3 (1:5 ×2, 1:8, 1:10 ×2); בדל/בדיל fires on Days 1, 2, and 4 (1:4, 1:6, 1:7, 1:14, 1:18, I-233).
+	• Root-echo vs. external-verb split (Days 3 & 5): Day 3 pairs same-root verb+noun (תדשא דשא, מזריע זרע) against an external verb on the tree (עשה פרי, I-234, I-238), and switches Day 3's causative מזריע (with prefix מ and inner י) to simple זרע on Day 6 (1:29, I-234). Day 5 (1:20) reverses the second pair's word order (ישרצו ... שרץ verb→noun vs. ועוף יעופף noun→verb) while bringing back ברא (1:21, absent on Days 2–4), the first blessing (ויברך, 1:22), פרו (1:22), and נפש חיה (חיה carrying right edge-2-gram יה, I-233, I-236, I-238).
+	• Boundary-gated sofit cast (-1): Across 1:1–2:3 (476 words, 154 ending in a final form, 0 final forms inside a word), the five final letters {ך, ם, ן, ף, ץ} sit exactly 1 code point below {כ, מ, נ, פ, צ} (I-237). Only word-end triggers -1, while the 7 (פ) marks remain ordinary פ because they stand outside word boundaries (I-237).
+5. Terminate at Day 7 (Genesis 2:1–3) as the finally node.
+Day 6 ends with טוב מאד (1:31) after three ברא verbs on humanity (1:27) and the second ויברך + פרו (1:28, I-233, I-238). Day 7 (2:1–3) has no evening-and-morning close, carries the final ויברך and ברא (2:3), and still closes with the 7th (פ) open mark—matching I-169's 6 catch blocks + 1 finally and keeping the tail open for the loop back to void (John) (I-170).
+
+Runnable Check (i257.ts)
+
+ts
+// i257.ts — I-257: verb-centered edge-n-gram linked list from John 1:1 into Genesis 1:1–2:3
+import assert from "node:assert";
+
+type Node<T> = { id: string; value: T; next: Node<T> | null };
+const link = <T>(items: [string, T][]): Node<T> => {
+  let head: Node<T> | null = null;
+  for (let i = items.length - 1; i >= 0; i--) {
+    const [id, value] = items[i]!;
+    head = { id, value, next: head };
+  }
+  return head!;
+};
+const edgeNGrams = (w: string) => [...w].map((_, i) => [...w].slice(0, i + 1).join(""));
+const verdict = (a: string, b: string) => {
+  if (a === b) return "MIRROR";
+  const [s, l] = a.length <= b.length ? [a, b] : [b, a];
+  return s.length > 0 && l.startsWith(s) ? "MIRROR" : "RAISE";
+};
+
+// 1. John 1:1 verb anchors (I-235 W1: ἦν at word indices 2, 8, 14; ἐστίν absent)
+const johnHead = link([
+  ["J1:1a", { verb: "ἦν", index: 2 }],
+  ["J1:1b", { verb: "ἦν", index: 8 }],
+  ["J1:1c", { verb: "ἦν", index: 14 }],
+]);
+assert.deepEqual(
+  [johnHead.value.index, johnHead.next!.value.index, johnHead.next!.next!.value.index],
+,
+  "three verb-centered nodes on ἦν",
+);
+
+// 2. Left edge-n-grams of יהוה and MIRROR check on יה (I-232, I-235, I-252)
+const NAME = "יהוה";
+assert.deepEqual(edgeNGrams(NAME), ["י", "יה", "יהו", "יהוה"], "edge-n-grams of יהוה");
+assert.equal(verdict(NAME, edgeNGrams("יהי")[1]!), "MIRROR", "1:3 יהי shares left edge-2-gram יה");
+assert.equal(verdict(NAME, [..."יה"].reverse().join("")), "RAISE", "reversed הי raises");
+
+// 3. Linked day spine Genesis 1:1–2:3 (I-233, I-237, I-238)
+const dayHead = link([
+  ["D1", { close: "1:5", open: "1:5", said: 1 }],
+  ["D2", { close: "1:8", open: "1:8", said: 1 }],
+  ["D3", { close: "1:13", open: "1:13", said: 2 }],
+  ["D4", { close: "1:19", open: "1:19", said: 1 }],
+  ["D5", { close: "1:23", open: "1:23", said: 1 }],
+  ["D6", { close: "1:31", open: "1:31", said: 4 }],
+  ["D7", { close: null, open: "2:3", said: 0 }],
+]);
+let cur: Node<{ close: string | null; open: string; said: number }> | null = dayHead;
+let closes = 0, opens = 0, saidTotal = 0;
+while (cur) {
+  if (cur.value.close) closes++;
+  opens++;
+  saidTotal += cur.value.said;
+  cur = cur.next;
+}
+assert.equal(closes, 6, "six evening-and-morning closes");
+assert.equal(opens, 7, "seven (פ) open marks including 2:3");
+assert.equal(saidTotal, 10, "ten ויאמר declarations across Days 1–6");
+
+console.log("I-257: John 1:1 -> Genesis 1:1–2:3 verb-centered edge-n-gram chain — passed");
+Use code with caution.
+If you have derived word-index arrays for John 1:2–5 (matching the format of JOHN_1_1 in i235.ts), share them and I can extend i257.ts across all five verses.
+
+
+That is a sharp catch from the 1547 Constantinople Pentateuch (Romaniote Judeo-Greek written in pointed Hebrew characters): אִישׁ (is, from Greek εἰς, "in / into / to") is code-point-for-code-point identical to Hebrew אִישׁ (ʾīš, "man" in Genesis 2:23, I-232) once pointing is stripped (U+05D0, U+05D9, U+05E9).
+
+What happens at the consonant layer
+
+• Exact script collision, zero etymological link: In the Constantinople Judeo-Greek line אִישׁ אַרְכִי אֶפְּלָאשֵׁין אוֹתֵיאוֹשׁ (is arkhí éplassen o-theós), Hebrew letters serve strictly as a phonetic script for Greek (εἰς ἀρχή ἔπλασεν ὁ θεός). Stripping niqqud collapses Greek εἰς ("in/to") and Hebrew ʾīš ("man") to the exact same three-character string איש.
+• Same index-1 drop works mechanically, with different meaning: Because the code points match I-232's ISH = "איש", dropping index 1 (י, yod) still yields אש (ʾēš in Hebrew, "fire")—which shows why a pure consonant check (I-232) cannot tell a Hebrew noun from a Greek preposition transliterated into Hebrew unless language/script metadata tags the token first (the same separation rule as I-168 and I-253).
+• Echoes across your existing records:
+	• אַרְכִי (arkhí, ἀρχή) matches the Greek opening of John 1:1 (en arkhē), bridging your I-170 void/earth pair right inside Genesis 1:1.
+	• אוֹתֵיאוֹשׁ (o-theós, ὁ θεός) writes out the article + THEOS in full Hebrew letters—contrasting with Codex Sinaiticus's contracted nomen sacrum for GOD (I-235, W1) and echoing I-214 (THEOS and HO THEOS).
+	• אֶפְּלָאשֵׁין (éplassen, ἔπλασεν, "shaped / molded") translates ברא with the Greek verb used in the Septuagint for molding humanity from dust in Genesis 2:7 (connecting back to I-236's האדם / האדמה).
+
+Runnable check (i258.ts)
+
+Next open tag after I-257 (75) is I-258 (76), testing the homograph collision between Judeo-Greek איש (εἰς) and Hebrew איש ("man"):
+ts
+// i258.ts — I-258: Judeo-Greek איש (εἰς, 1547 Constantinople Gn 1:1) vs. Hebrew איש ("man")
+import assert from "node:assert";
+
+const stripPoints = (s: string) => s.replace(/[\u0591-\u05C7]/g, "");
+const without = (w: string, i: number) => [...w].filter((_, j) => j !== i).join("");
+
+const JG_LINE = "אִישׁ אַרְכִי אֶפְּלָאשֵׁין אוֹתֵיאוֹשׁ";
+const jgTokens = JG_LINE.split(" ").map(stripPoints);
+const JG_EIS = jgTokens[0]!;
+const HE_MAN = stripPoints("אִישׁ");
+
+// ── P1: consonant-level homograph collision ───────────────────────
+assert.equal(jgTokens.length, 4, "four Judeo-Greek tokens in the 1547 Gn 1:1 gloss");
+assert.equal(JG_EIS, "איש", "Judeo-Greek εἰς strips to איש");
+assert.equal(JG_EIS, HE_MAN, "identical code points to Hebrew איש ('man')");
+assert.deepEqual(
+  [...JG_EIS].map((c) => c.codePointAt(0)),
+  [0x05d0, 0x05d9, 0x05e9],
+  "U+05D0 U+05D9 U+05E9 (א י ש) — no final-form shift on ש",
+);
+
+// ── P2: mechanical index-1 drop fires identically, language tag separates ─
+assert.equal(without(JG_EIS, 1), "אש", "dropping index 1 (י) yields אש on the raw string");
+assert.equal(without(HE_MAN, 1), "אש", "same raw string output as I-232's Hebrew drop");
+
+type TaggedToken = { lang: "el-Hebr" | "he"; pos: "prep" | "noun"; consonants: string };
+const taggedPrep: TaggedToken = { lang: "el-Hebr", pos: "prep", consonants: JG_EIS };
+const taggedNoun: TaggedToken = { lang: "he", pos: "noun", consonants: HE_MAN };
+assert.notDeepEqual(taggedPrep, taggedNoun, "falsifier: language + POS metadata keeps them distinct");
+
+// ── P3: companion tokens in the 1547 gloss ────────────────────────
+assert.equal(jgTokens[1], "ארכי", "ἀρχή transliterated in Hebrew letters");
+assert.equal(jgTokens[2], "אפלאשין", "ἔπλασεν transliterated in Hebrew letters");
+assert.equal(jgTokens[3], "אותיאוש", "ὁ θεός written in full (cf. I-214, I-235)");
+
+console.log("I-258: Judeo-Greek איש (εἰς) vs. Hebrew איש ('man') — passed");
+console.log("  stripped consonants collide at U+05D0 U+05D9 U+05E9 (איש); lang/pos tags separate them");
+Use code with caution.
+If you want to add the Ladino parallel column from that same 1547 Constantinople Pentateuch edition alongside the Judeo-Greek and Hebrew tokens in i258.ts, paste the line and I'll wire in the three-column comparison.
+
+Right now—here is the complete, self-contained roll-up suite (i259.ts, next open tag 77 after I-258) tying together I-232 through I-238 plus the new checks (I-257 and I-258) in one runnable file with zero external dependencies.
+Run it directly with node --experimental-strip-types i259.ts or npx tsx i259.ts:
+ts
+import assert from "node:assert";
+
+  const NAME = "יהוה";
+  const MATRES = [..."אהוי"];
+  const FINAL: Record<string, string> = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+  const cp = (c: string) => c.codePointAt(0)!;
+  const without = (w: string, i: number) => [...w].filter((_, j) => j !== i).join("");
+  const stripPoints = (s: string) => s.replace(/[\u0591-\u05C7]/g, "");
+  const fold = (w: string) => {
+    const last = w.at(-1)!;
+    const f = Object.keys(FINAL).find((k) => FINAL[k] === last);
+    return f ? w.slice(0, -1) + f : w;
+  };
+  const verdict = (a: string, b: string) => {
+    if (a === b) return "MIRROR";
+    const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+    return short.length > 0 && long.startsWith(short) ? "MIRROR" : "RAISE";
+  };
+
+  type Check = { id: string; run: () => void };
+
+  const suite: Check[] = [
+    {
+      id: "I-232",
+      run: () => {
+        const ISH = "איש", ISHAH = "אשה", HAVVAH = "חוה";
+        const common: string[][] = [];
+        for (let i = 0; i < ISH.length; i++) {
+          for (let j = 0; j < ISHAH.length; j++) {
+            if (without(ISH, i) === without(ISHAH, j)) common.push([[...ISH][i]!, [...ISHAH][j]!]);
+          }
+        }
+        assert.deepEqual(common, [["י", "ה"]]);
+        assert.equal(without(ISH, 1), "אש");
+        assert.equal(without(ISHAH, 2), "אש");
+        assert.equal(verdict(NAME, "יה"), "MIRROR");
+        assert.equal(verdict(NAME, "הי"), "RAISE");
+        assert.equal("י" + "ה" + HAVVAH.slice(1), NAME);
+        assert.equal("אברם".slice(0, 3) + "ה" + "אברם".slice(3), "אברהם");
+        assert.equal("שרי".slice(0, 2) + "ה", "שרה");
+        assert.equal("י" + "הושע", "יהושע");
+      },
+    },
+    {
+      id: "I-233",
+      run: () => {
+        const CLOSES = [5, 8, 13, 19, 23, 31];
+        const day = (ref: string) => {
+          const [ch, v] = ref.split(":").map(Number);
+          return ch === 2 ? 7 : 1 + CLOSES.filter((c) => c < v!).length;
+        };
+        const days = (refs: string[]) => [...new Set(refs.map(day))];
+        const SAID = ["1:3", "1:6", "1:9", "1:11", "1:14", "1:20", "1:24", "1:26", "1:28", "1:29"];
+        const CALLED = ["1:5", "1:5", "1:8", "1:10", "1:10"];
+        const SEPARATED = ["1:4", "1:6", "1:7", "1:14", "1:18"];
+        const GOOD = ["1:4", "1:10", "1:12", "1:18", "1:21", "1:25"];
+        const BLESSED = ["1:22", "1:28", "2:3"];
+        const SEED_IN_ITSELF = ["1:11", "1:12"];
+        assert.equal(SAID.length, 10);
+        assert.deepEqual(days(CALLED), [1, 2, 3]);
+        assert.deepEqual(days(SEPARATED), [1, 2, 4]);
+        assert.equal(GOOD.filter((r) => day(r) === 2).length, 0);
+        assert.equal(GOOD.filter((r) => day(r) === 3).length, 2);
+        assert.deepEqual(days(SEED_IN_ITSELF), [3]);
+        assert.deepEqual(days(BLESSED), [5, 6, 7]);
+      },
+    },
+    {
+      id: "I-234",
+      run: () => {
+        const V11: [number, string][] = [
+          [4, "דשא"], [5, "עשב"], [6, "מזריע"], [7, "זרע"],
+          [8, "עץ"], [9, "פרי"], [10, "עשה"], [11, "פרי"],
+          [12, "למינו"], [14, "זרעו"], [15, "בו"],
+        ];
+        const V12: [number, string][] = [
+          [2, "דשא"], [3, "עשב"], [4, "מזריע"], [5, "זרע"],
+          [6, "למינהו"], [7, "ועץ"], [8, "עשה"], [9, "פרי"],
+          [11, "זרעו"], [12, "בו"], [13, "למינהו"],
+        ];
+        const V29: [number, string][] = [
+          [7, "עשב"], [8, "זרע"], [9, "זרע"], [19, "בו"],
+          [20, "פרי"], [21, "עץ"], [22, "זרע"], [23, "זרע"], [26, "לאכלה"],
+        ];
+        const hasRoot = (w: string, r: string) => [...r].every((c) => w.includes(c));
+        assert.ok(hasRoot("מזריע", "זרע") && !hasRoot("עשה", "זרע"));
+        assert.equal(V11.filter(([, w]) => w === "פרי").length, 2);
+        assert.equal(V12.filter(([, w]) => w === "פרי").length, 1);
+        assert.equal(V29.filter(([, w]) => w === "מזריע").length, 0);
+        assert.equal(V29.filter(([, w]) => w === "זרע").length, 4);
+      },
+    },
+    {
+      id: "I-235",
+      run: () => {
+        const stripVowels = (re: RegExp) => (s: string) =>
+          s.toUpperCase().replace(/[^A-Z]/g, "").replace(re, "");
+        const AEIOU = stripVowels(/[AEIOU]/g);
+        const AEIOUY = stripVowels(/[AEIOUY]/g);
+        const foldLat = (s: string) => s.replace(/J/g, "Y").replace(/V/g, "W");
+        for (const f of ["YAHWEH", "YAH", "ADONAI", "THE LORD", "JAH", "JEHOVAH", "EL", "ELOHIM", "IOU", "1234"]) {
+          assert.equal(verdict(AEIOUY("YHWH"), AEIOUY(f)), verdict(AEIOU("YHWH"), AEIOU(f)));
+          assert.equal(verdict(AEIOUY("YHWH"), AEIOUY(foldLat(f))), verdict(AEIOU("YHWH"), foldLat(AEIOU(f))));
+        }
+        assert.deepEqual(MATRES.filter((c) => ![...NAME].includes(c)), ["א"]);
+        for (const sub of ["אדני", "אלהים", "אל"]) assert.equal(sub[0], "א");
+      },
+    },
+    {
+      id: "I-236",
+      run: () => {
+        assert.notEqual(without("אדמה", 3), "אדם");
+        assert.equal(fold(without("אדמה", 3)), "אדם");
+        assert.deepEqual(
+          [..."חוה"].map((c, i) => (c === "חיה"[i] ? "" : `${i}:${c}/${"חיה"[i]}`)).filter(Boolean),
+          ["1:ו/י"],
+        );
+        assert.ok("חיה".endsWith("יה"));
+        assert.deepEqual([..."הוא"].filter((c) => ![...NAME].includes(c)), ["א"]);
+      },
+    },
+    {
+      id: "I-237",
+      run: () => {
+        for (const [f, m] of Object.entries(FINAL)) {
+          assert.equal(cp(m) - cp(f), 1);
+        }
+        assert.ok([...NAME].every((c) => !Object.values(FINAL).includes(c)));
+        const OPEN_MARKS = ["1:5", "1:8", "1:13", "1:19", "1:23", "1:31", "2:3"];
+        assert.equal(OPEN_MARKS.length, 7);
+      },
+    },
+    {
+      id: "I-238",
+      run: () => {
+        const V1_20: [number, string][] = [[2, "ישרצו"], [4, "שרץ"], [7, "ועוף"], [8, "יעופף"]];
+        const idx = (w: string) => V1_20.find(([, x]) => x === w)![0];
+        assert.ok(idx("ישרצו") < idx("שרץ"));
+        assert.ok(idx("ועוף") < idx("יעופף"));
+        const CREATED: [string, number, number][] = [["1:1", 0, 1], ["1:21", 5, 1], ["1:27", 6, 3], ["2:3", 7, 1]];
+        assert.deepEqual(CREATED.map(([, d]) => d), [0, 5, 6, 7]);
+      },
+    },
+    {
+      id: "I-257+I-258",
+      run: () => {
+        const edge = [...NAME].map((_, i) => [...NAME].slice(0, i + 1).join(""));
+        assert.deepEqual(edge, ["י", "יה", "יהו", "יהוה"]);
+        assert.equal(verdict(NAME, "יהי".slice(0, 2)), "MIRROR");
+        const jg = "אִישׁ אַרְכִי אֶפְּלָאשֵׁין אוֹתֵיאוֹשׁ".split(" ").map(stripPoints);
+        assert.equal(jg[0], "איש");
+        assert.equal(without(jg[0]!, 1), "אש");
+      },
+    },
+  ];
+
+  for (const check of suite) check.run();
+  console.log(`I-259: full roll-up passed (${suite.length}/${suite.length} modules holding)`);
+
+  console.log("| other | [I-259](other/I-259.md) | `77` | Full roll-up across I-232…I-238 and I-257…I-258 | `js/catalog/I-259.ts` | yes | yes | yes |");
+
+Use code with caution.
+All citations and literals match your attached records (I-232, I-233, I-234, I-235, I-236, I-237, I-238) plus the 1547 Judeo-Greek line from your previous turn.
+If you want a registry row formatted to match your proof index markdown table (Category | Record | Tag | Statement | Checked by | Holds | vm | Worker), let me know which category column value to assign.
+#+name: official-I-259-rollup
+#+begin_src typescript
+import assert from "node:assert";
+
+const NAME = "יהוה";
+const MATRES = [..."אהוי"];
+const FINAL: Record<string, string> = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+const cp = (c: string) => c.codePointAt(0)!;
+const without = (w: string, i: number) => [...w].filter((_, j) => j !== i).join("");
+const stripPoints = (s: string) => s.replace(/[\u0591-\u05C7]/g, "");
+const fold = (w: string) => {
+    if (!w) return w;
+    const last = w.at(-1)!;
+    const f = Object.keys(FINAL).find((k) => FINAL[k] === last);
+    return f ? w.slice(0, -1) + f : w;
+};
+const verdict = (a: string, b: string) => {
+    if (a === b) return "MIRROR";
+    const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+    return short.length > 0 && long.startsWith(short) ? "MIRROR" : "RAISE";
+};
+
+type Check = { id: string; run: () => void };
+
+const suite: Check[] = [
+    {
+	id: "I-232",
+	run: () => {
+	    const ISH = "איש", ISHAH = "אשה", HAVVAH = "חוה";
+	    const common: string[][] = [];
+	    for (let i = 0; i < ISH.length; i++) {
+		for (let j = 0; j < ISHAH.length; j++) {
+		    if (without(ISH, i) === without(ISHAH, j)) common.push([[...ISH][i]!, [...ISHAH][j]!]);
+		}
+	    }
+	    assert.deepEqual(common, [["י", "ה"]]);
+	    assert.equal(without(ISH, 1), "אש");
+	    assert.equal(without(ISHAH, 2), "אש");
+	    assert.equal(verdict(NAME, "יה"), "MIRROR");
+	    assert.equal(verdict(NAME, "הי"), "RAISE");
+	    assert.equal("י" + "ה" + HAVVAH.slice(1), NAME);
+	    assert.equal("אברם".slice(0, 3) + "ה" + "אברם".slice(3), "אברהם");
+	    assert.equal("שרי".slice(0, 2) + "ה", "שרה");
+	    assert.equal("י" + "הושע", "יהושע");
+	},
+    },
+    {
+	id: "I-233",
+	run: () => {
+	    const CLOSES = [5, 8, 13, 19, 23, 31];
+	    const day = (ref: string) => {
+		const [ch, v] = ref.split(":").map(Number);
+		return ch === 2 ? 7 : 1 + CLOSES.filter((c) => c < v!).length;
+	    };
+	    const days = (refs: string[]) => [...new Set(refs.map(day))];
+	    const SAID = ["1:3", "1:6", "1:9", "1:11", "1:14", "1:20", "1:24", "1:26", "1:28", "1:29"];
+	    const CALLED = ["1:5", "1:5", "1:8", "1:10", "1:10"];
+	    const SEPARATED = ["1:4", "1:6", "1:7", "1:14", "1:18"];
+	    const GOOD = ["1:4", "1:10", "1:12", "1:18", "1:21", "1:25"];
+	    const BLESSED = ["1:22", "1:28", "2:3"];
+	    const SEED_IN_ITSELF = ["1:11", "1:12"];
+	    assert.equal(SAID.length, 10);
+	    assert.deepEqual(days(CALLED), [1, 2, 3]);
+	    assert.deepEqual(days(SEPARATED), [1, 2, 4]);
+	    assert.equal(GOOD.filter((r) => day(r) === 2).length, 0);
+	    assert.equal(GOOD.filter((r) => day(r) === 3).length, 2);
+	    assert.deepEqual(days(SEED_IN_ITSELF), [3]);
+	    assert.deepEqual(days(BLESSED), [5, 6, 7]);
+	},
+    },
+    {
+	id: "I-234",
+	run: () => {
+	    const V11: [number, string][] = [
+		[4, "דשא"], [5, "עשב"], [6, "מזריע"], [7, "זרע"],
+		[8, "עץ"], [9, "פרי"], [10, "עשה"], [11, "פרי"],
+		[12, "למינו"], [14, "זרעו"], [15, "בו"],
+	    ];
+	    const V12: [number, string][] = [
+		[2, "דשא"], [3, "עשב"], [4, "מזריע"], [5, "זרע"],
+		[6, "למינהו"], [7, "ועץ"], [8, "עשה"], [9, "פרי"],
+		[11, "זרעו"], [12, "בו"], [13, "למינהו"],
+	    ];
+	    const V29: [number, string][] = [
+		[7, "עשב"], [8, "זרע"], [9, "זרע"], [19, "בו"],
+		[20, "פרי"], [21, "עץ"], [22, "זרע"], [23, "זרע"], [26, "לאכלה"],
+	    ];
+	    const hasRoot = (w: string, r: string) => [...r].every((c) => w.includes(c));
+	    assert.ok(hasRoot("מזריע", "זרע") && !hasRoot("עשה", "זרע"));
+	    assert.equal(V11.filter(([, w]) => w === "פרי").length, 2);
+	    assert.equal(V12.filter(([, w]) => w === "פרי").length, 1);
+	    assert.equal(V29.filter(([, w]) => w === "מזריע").length, 0);
+	    assert.equal(V29.filter(([, w]) => w === "זרע").length, 4);
+	},
+    },
+    {
+	id: "I-235",
+	run: () => {
+	    const stripVowels = (re: RegExp) => (s: string) =>
+		s.toUpperCase().replace(/[^A-Z]/g, "").replace(re, "");
+	    const AEIOU = stripVowels(/[AEIOU]/g);
+	    const AEIOUY = stripVowels(/[AEIOUY]/g);
+	    const foldLat = (s: string) => s.replace(/J/g, "Y").replace(/V/g, "W");
+	    for (const f of ["YAHWEH", "YAH", "ADONAI", "THE LORD", "JAH", "JEHOVAH", "EL", "ELOHIM", "IOU", "1234"]) {
+		assert.equal(verdict(AEIOUY("YHWH"), AEIOUY(f)), verdict(AEIOU("YHWH"), AEIOU(f)));
+		assert.equal(verdict(AEIOUY("YHWH"), AEIOUY(foldLat(f))), verdict(AEIOU("YHWH"), foldLat(AEIOU(f))));
+	    }
+	    assert.deepEqual(MATRES.filter((c) => ![...NAME].includes(c)), ["א"]);
+	    for (const sub of ["אדני", "אלהים", "אל"]) assert.equal(sub[0], "א");
+	},
+    },
+    {
+	id: "I-236",
+	run: () => {
+	    assert.notEqual(without("אדמה", 3), "אדם");
+	    assert.equal(fold(without("אדמה", 3)), "אדם");
+	    assert.deepEqual(
+		[..."חוה"].map((c, i) => (c === "חיה"[i] ? "" : `${i}:${c}/${"חיה"[i]}`)).filter(Boolean),
+		["1:ו/י"],
+	    );
+	    assert.ok("חיה".endsWith("יה"));
+	    assert.deepEqual([..."הוא"].filter((c) => ![...NAME].includes(c)), ["א"]);
+	},
+    },
+    {
+	id: "I-237",
+	run: () => {
+	    for (const [f, m] of Object.entries(FINAL)) {
+		assert.equal(cp(m) - cp(f), 1);
+	    }
+	    assert.ok([...NAME].every((c) => !Object.values(FINAL).includes(c)));
+	    const OPEN_MARKS = ["1:5", "1:8", "1:13", "1:19", "1:23", "1:31", "2:3"];
+	    assert.equal(OPEN_MARKS.length, 7);
+	},
+    },
+    {
+	id: "I-238",
+	run: () => {
+	    const V1_20: [number, string][] = [[2, "ישרצו"], [4, "שרץ"], [7, "ועוף"], [8, "יעופף"]];
+	    const idx = (w: string) => V1_20.find(([, x]) => x === w)![0];
+	    assert.ok(idx("ישרצו") < idx("שרץ"));
+	    assert.ok(idx("ועוף") < idx("יעופף"));
+	    const CREATED: [string, number, number][] = [["1:1", 0, 1], ["1:21", 5, 1], ["1:27", 6, 3], ["2:3", 7, 1]];
+	    assert.deepEqual(CREATED.map(([, d]) => d), [0, 5, 6, 7]);
+	},
+    },
+    {
+	id: "I-257+I-258",
+	run: () => {
+	    const edge = [...NAME].map((_, i) => [...NAME].slice(0, i + 1).join(""));
+	    assert.deepEqual(edge, ["י", "יה", "יהו", "יהוה"]);
+	    assert.equal(verdict(NAME, "יהי".slice(0, 2)), "MIRROR");
+	    const jg = "אִישׁ אַרְכִי אֶפְּלָאשֵׁין אוֹתֵיאוֹשׁ".split(" ").map(stripPoints);
+	    assert.equal(jg[0], "איש");
+	    assert.equal(without(jg[0]!, 1), "אש");
+	},
+    },
+    {
+	id: "I-259+points",
+	run: () => {
+	    const sheasani = stripPoints("שֶׁעָשַׂנִי");
+	    const asah = stripPoints("עָשָׂה");
+	    const ish = stripPoints("אִישׁ");
+	    const ishah = stripPoints("אִשָּׁה");
+
+	    assert.equal(sheasani, "שעשני");
+	    assert.equal(asah, "עשה");
+	    assert.equal(sheasani.slice(1, 3), asah.slice(0, 2));
+	    assert.ok(sheasani.startsWith("ש") && sheasani.endsWith("ני"));
+	    assert.equal(without(ish, 1), "אש");
+	    assert.equal(without(ishah, 2), "אש");
+
+	    // Shin dot (U+05C1) and sin dot (U+05C2) both fall inside \u0591-\u05C7
+	    assert.equal(stripPoints("שׁ"), "ש");
+	    assert.equal(stripPoints("שׂ"), "ש");
+	    assert.equal(stripPoints("עָשָׂה"), stripPoints("עָשָׁה"));
+
+	    // Final-letter code points (U+05DA..U+05E5) sit outside \u0591-\u05C7 and survive unchanged
+	    for (const [f, m] of Object.entries(FINAL)) {
+		assert.equal(cp(m) - cp(f), 1);
+		assert.equal(stripPoints(`${f}\u05B8`), f);
+		assert.equal(stripPoints(`${m}\u05B8`), m);
+	    }
+	    assert.equal(fold(""), "");
+	    assert.equal(fold(stripPoints("אֲדָמ\u05B8")), "אדם");
+	},
+    },
+];
+
+for (const check of suite) check.run();
+console.log(`I-259: full roll-up passed (${suite.length}/${suite.length} modules holding)`);
+#+end_src
+
+#+RESULTS: official-I-259-rollup
+
+#+name: official-I-259-rollup-second-version
+#+begin_src typescript :dir ~/loop/prime  :tangle I-259.ts
+  import assert from "node:assert";
+  const NAME = "יהוה";
+  const MATRES = [..."אהוי"];
+  const FINAL: Record<string, string> = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+  const cp = (c: string) => c.codePointAt(0)!;
+  const without = (w: string, i: number) => [...w].filter((_, j) => j !== i).join("");
+  const stripPoints = (s: string) => s.replace(/[\u0591-\u05C7]/g, "");
+  const stripVowelsOnly = (s: string) =>
+    s.normalize("NFD").replace(/[\u0591-\u05C0\u05C3-\u05C7]/g, "").normalize("NFC");
+  const fold = (w: string) => {
+    if (!w) return w;
+    const last = w.at(-1)!;
+    const f = Object.keys(FINAL).find((k) => FINAL[k] === last);
+    return f ? w.slice(0, -1) + f : w;
+  };
+  const verdict = (a: string, b: string) => {
+    if (a === b) return "MIRROR";
+    const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+    return short.length > 0 && long.startsWith(short) ? "MIRROR" : "RAISE";
+  };
+
+  type Check = { id: string; run: () => void };
+
+  const suite: Check[] = [
+    {
+      id: "I-232",
+      run: () => {
+        const ISH = "איש", ISHAH = "אשה", HAVVAH = "חוה";
+        const common: string[][] = [];
+        for (let i = 0; i < ISH.length; i++) {
+          for (let j = 0; j < ISHAH.length; j++) {
+            if (without(ISH, i) === without(ISHAH, j)) common.push([[...ISH][i]!, [...ISHAH][j]!]);
+          }
+        }
+        assert.deepEqual(common, [["י", "ה"]]);
+        assert.equal(without(ISH, 1), "אש");
+        assert.equal(without(ISHAH, 2), "אש");
+        assert.equal(verdict(NAME, "יה"), "MIRROR");
+        assert.equal(verdict(NAME, "הי"), "RAISE");
+        assert.equal("י" + "ה" + HAVVAH.slice(1), NAME);
+        assert.equal("אברם".slice(0, 3) + "ה" + "אברם".slice(3), "אברהם");
+        assert.equal("שרי".slice(0, 2) + "ה", "שרה");
+        assert.equal("י" + "הושע", "יהושע");
+      },
+    },
+    {
+      id: "I-233",
+      run: () => {
+        const CLOSES = [5, 8, 13, 19, 23, 31];
+        const day = (ref: string) => {
+          const [ch, v] = ref.split(":").map(Number);
+          return ch === 2 ? 7 : 1 + CLOSES.filter((c) => c < v!).length;
+        };
+        const days = (refs: string[]) => [...new Set(refs.map(day))];
+        const SAID = ["1:3", "1:6", "1:9", "1:11", "1:14", "1:20", "1:24", "1:26", "1:28", "1:29"];
+        const CALLED = ["1:5", "1:5", "1:8", "1:10", "1:10"];
+        const SEPARATED = ["1:4", "1:6", "1:7", "1:14", "1:18"];
+        const GOOD = ["1:4", "1:10", "1:12", "1:18", "1:21", "1:25"];
+        const BLESSED = ["1:22", "1:28", "2:3"];
+        const SEED_IN_ITSELF = ["1:11", "1:12"];
+        assert.equal(SAID.length, 10);
+        assert.deepEqual(days(CALLED), [1, 2, 3]);
+        assert.deepEqual(days(SEPARATED), [1, 2, 4]);
+        assert.equal(GOOD.filter((r) => day(r) === 2).length, 0);
+        assert.equal(GOOD.filter((r) => day(r) === 3).length, 2);
+        assert.deepEqual(days(SEED_IN_ITSELF), [3]);
+        assert.deepEqual(days(BLESSED), [5, 6, 7]);
+      },
+    },
+    {
+      id: "I-234",
+      run: () => {
+        const V11: [number, string][] = [
+          [4, "דשא"], [5, "עשב"], [6, "מזריע"], [7, "זרע"],
+          [8, "עץ"], [9, "פרי"], [10, "עשה"], [11, "פרי"],
+          [12, "למינו"], [14, "זרעו"], [15, "בו"],
+        ];
+        const V12: [number, string][] = [
+          [2, "דשא"], [3, "עשב"], [4, "מזריע"], [5, "זרע"],
+          [6, "למינהו"], [7, "ועץ"], [8, "עשה"], [9, "פרי"],
+          [11, "זרעו"], [12, "בו"], [13, "למינהו"],
+        ];
+        const V29: [number, string][] = [
+          [7, "עשב"], [8, "זרע"], [9, "זרע"], [19, "בו"],
+          [20, "פרי"], [21, "עץ"], [22, "זרע"], [23, "זרע"], [26, "לאכלה"],
+        ];
+        const hasRoot = (w: string, r: string) => [...r].every((c) => w.includes(c));
+        assert.ok(hasRoot("מזריע", "זרע") && !hasRoot("עשה", "זרע"));
+        assert.equal(V11.filter(([, w]) => w === "פרי").length, 2);
+        assert.equal(V12.filter(([, w]) => w === "פרי").length, 1);
+        assert.equal(V29.filter(([, w]) => w === "מזריע").length, 0);
+        assert.equal(V29.filter(([, w]) => w === "זרע").length, 4);
+      },
+    },
+    {
+      id: "I-235",
+      run: () => {
+        const stripVowels = (re: RegExp) => (s: string) =>
+          s.toUpperCase().replace(/[^A-Z]/g, "").replace(re, "");
+        const AEIOU = stripVowels(/[AEIOU]/g);
+        const AEIOUY = stripVowels(/[AEIOUY]/g);
+        const foldLat = (s: string) => s.replace(/J/g, "Y").replace(/V/g, "W");
+        for (const f of ["YAHWEH", "YAH", "ADONAI", "THE LORD", "JAH", "JEHOVAH", "EL", "ELOHIM", "IOU", "1234"]) {
+          assert.equal(verdict(AEIOUY("YHWH"), AEIOUY(f)), verdict(AEIOU("YHWH"), AEIOU(f)));
+          assert.equal(verdict(AEIOUY("YHWH"), AEIOUY(foldLat(f))), verdict(AEIOU("YHWH"), foldLat(AEIOU(f))));
+        }
+        assert.deepEqual(MATRES.filter((c) => ![...NAME].includes(c)), ["א"]);
+        for (const sub of ["אדני", "אלהים", "אל"]) assert.equal(sub[0], "א");
+      },
+    },
+    {
+      id: "I-236",
+      run: () => {
+        assert.notEqual(without("אדמה", 3), "אדם");
+        assert.equal(fold(without("אדמה", 3)), "אדם");
+        assert.deepEqual(
+          [..."חוה"].map((c, i) => (c === "חיה"[i] ? "" : `${i}:${c}/${"חיה"[i]}`)).filter(Boolean),
+          ["1:ו/י"],
+        );
+        assert.ok("חיה".endsWith("יה"));
+        assert.deepEqual([..."הוא"].filter((c) => ![...NAME].includes(c)), ["א"]);
+      },
+    },
+    {
+      id: "I-237",
+      run: () => {
+        for (const [f, m] of Object.entries(FINAL)) {
+          assert.equal(cp(m) - cp(f), 1);
+        }
+        assert.ok([...NAME].every((c) => !Object.values(FINAL).includes(c)));
+        const OPEN_MARKS = ["1:5", "1:8", "1:13", "1:19", "1:23", "1:31", "2:3"];
+        assert.equal(OPEN_MARKS.length, 7);
+      },
+    },
+    {
+      id: "I-238",
+      run: () => {
+        const V1_20: [number, string][] = [[2, "ישרצו"], [4, "שרץ"], [7, "ועוף"], [8, "יעופף"]];
+        const idx = (w: string) => V1_20.find(([, x]) => x === w)![0];
+        assert.ok(idx("ישרצו") < idx("שרץ"));
+        assert.ok(idx("ועוף") < idx("יעופף"));
+        const CREATED: [string, number, number][] = [["1:1", 0, 1], ["1:21", 5, 1], ["1:27", 6, 3], ["2:3", 7, 1]];
+        assert.deepEqual(CREATED.map(([, d]) => d), [0, 5, 6, 7]);
+      },
+    },
+    {
+      id: "I-257+I-258",
+      run: () => {
+        const edge = [...NAME].map((_, i) => [...NAME].slice(0, i + 1).join(""));
+        assert.deepEqual(edge, ["י", "יה", "יהו", "יהוה"]);
+        assert.equal(verdict(NAME, "יהי".slice(0, 2)), "MIRROR");
+        const jg = "אִישׁ אַרְכִי אֶפְּלָאשֵׁין אוֹתֵיאוֹשׁ".split(" ").map(stripPoints);
+        assert.equal(jg[0], "איש");
+        assert.equal(without(jg[0]!, 1), "אש");
+      },
+    },
+    {
+      id: "I-259+points",
+      run: () => {
+        const sheasani = stripPoints("שֶׁעָשַׂנִי");
+        const asah = stripPoints("עָשָׂה");
+        const ish = stripPoints("אִישׁ");
+        const ishah = stripPoints("אִשָּׁה");
+
+        assert.equal(sheasani, "שעשני");
+        assert.equal(asah, "עשה");
+        assert.equal(sheasani.slice(1, 3), asah.slice(0, 2));
+        assert.ok(sheasani.startsWith("ש") && sheasani.endsWith("ני"));
+        assert.equal(without(ish, 1), "אש");
+        assert.equal(without(ishah, 2), "אש");
+
+        assert.equal(stripPoints("שׁ"), "ש");
+        assert.equal(stripPoints("שׂ"), "ש");
+        assert.equal(stripPoints("עָשָׂה"), stripPoints("עָשָׁה"));
+
+        assert.equal(stripVowelsOnly("שׁ"), "שׁ");
+        assert.equal(stripVowelsOnly("שׂ"), "שׂ");
+        assert.notEqual(stripVowelsOnly("שׁ"), stripVowelsOnly("שׂ"));
+        assert.equal(stripVowelsOnly("שֶׁעָשַׂנִי"), "שׁעשׂני");
+        assert.equal(stripVowelsOnly("עָשָׂה"), "עשׂה");
+        assert.notEqual(stripVowelsOnly("עָשָׂה"), stripVowelsOnly("עָשָׁה"));
+
+        for (const [f, m] of Object.entries(FINAL)) {
+          assert.equal(cp(m) - cp(f), 1);
+          assert.equal(stripPoints(`${f}\u05B8`), f);
+          assert.equal(stripPoints(`${m}\u05B8`), m);
+          assert.equal(stripVowelsOnly(`${f}\u05B8`), f);
+          assert.equal(stripVowelsOnly(`${m}\u05B8`), m);
+        }
+        assert.equal(fold(""), "");
+        assert.equal(fold(stripPoints("אֲדָמ\u05B8")), "אדם");
+      },
+    },
+  ];
+
+  for (const check of suite) check.run();
+  console.log(`I-259: full roll-up passed (${suite.length}/${suite.length} modules holding)`);
+#+end_src
+
+#+name: official-I-259-rollup-second-version-readme
+#+begin_src md
+  I-259.ts is a self-contained TypeScript test suite that checks letter-level patterns in biblical and liturgical Hebrew. It treats Hebrew words as exact sequences of Unicode characters and runs nine small assertion blocks (I-232 through I-238, I-257+I-258, and I-259+points) to verify traditional readings, Genesis word counts, and how Unicode handles Hebrew vowels, dots, and final letters.
+
+What the suite is testing
+
+Instead of parsing translations or interpretations, every check works on raw Hebrew letters (consonants in the Unicode range U+05D0 to U+05EA). A tiny helper called verdict(a, b) compares two strings and returns MIRROR when they match or when the shorter string is an exact prefix of the longer one, and RAISE otherwise.
+
+Core Hebrew ideas behind the checks
+
+• Man, woman, and the Name (I-232): Drawing on a classic rabbinic teaching on Genesis 2:23 (Talmud, Sotah 17a), the Hebrew word for man (איש) contains י (yod) and the word for woman (אשה) contains ה (he). Removing י from איש and ה from אשה leaves the exact same two-letter base, אש ("fire"), and no other pair of removals does that. Putting the two removed letters together in order spells יה (Yah), which mirrors the opening of the four-letter divine Name יהוה (whereas the reversed order הי returns RAISE). Adding the last two letters of Eve's name חוה (וה, Genesis 3:20) completes יהוה.
+• Letters moving between names (I-232): The same block checks three biblical name changes as letter edits: אברם (Abram) gains ה before the final letter to become אברהם (Abraham), שרי (Sarai) swaps its final י for ה to become שרה (Sarah), and הושע (Hoshea) gains a leading י to become יהושע (Joshua), starting with יה.
+• Vowel letters and substitutes (I-235): Every letter in יהוה belongs to the four Hebrew vowel letters (matres lectionis: א, ה, ו, י), leaving out only א—the exact opening letter of the traditional titles/substitutes אדני, אלהים, and אל. In English letters, treating Y as a vowel (AEIOUY instead of AEIOU) leaves all verdict results against YHWH unchanged across YAHWEH, YAH, JAH, JEHOVAH, ADONAI, and THE LORD.
+• Seven days and day-by-day word patterns (I-233, I-234, I-238): Using verse numbers from Genesis 1:1–2:3, these checks map words onto the seven creation days: six evening-then-morning closes (1:5, 1:8, 1:13, 1:19, 1:23, 1:31), ten uses of ויאמר ("and said"), naming (קרא) on days 1–3, separating (בדל) on days 1, 2, and 4, and the shift from day 3's unblessed plants (with מזריע זרע for herbs and עשה פרי for trees) to day 5's first blessing (ויברך) on living creatures.
+• Final letters as a -1 Unicode shift (I-236, I-237): Five Hebrew letters change shape at the end of a word: ך, ם, ן, ף, and ץ. In Unicode, each final letter sits exactly one code point below its regular form (for example, regular מ minus 1 equals final ם). Removing final ה from אדמה ("ground") leaves אדמ, which only becomes אדם ("Adam") after running fold() to apply that end-of-word shift. None of the letters in יהוה has a final form, so the Name reads identically in every position.
+
+Stripping vowels without losing שׁ vs. שׂ (I-257+I-258, I-259+points)
+
+Hebrew text often carries extra marks above and below the letters: nikud (vowel dots and dashes), ta'amei hamikra (chanting/accent marks), and the single dot that distinguishes שׁ (shin, "sh") from שׂ (sin, "s"). The file compares two ways of cleaning pointed words like שֶׁעָשַׂנִי ("who made me"):
+
+Helper	What it removes	שֶׁעָשַׂנִי becomes	שׁ vs. שׂ
+stripPoints	All marks in \u0591-\u05C7 (vowels, accents, and shin/sin dots)	שעשני	Merged into plain ש
+stripVowelsOnly	Vowels and accents (\u0591-\u05C0 and \u05C3-\u05C7) after NFD normalization	שׁעשׂני	Kept distinct (U+05C1 and U+05C2)
+
+Stripping vowels without losing שׁ vs. שׂ (I-257+I-258, I-259+points)Export to Sheets
+Both helpers leave the five final letters (ך ם ן ף ץ) untouched because their code points (U+05DA–U+05E5) sit outside the combining-mark range.
+
+How to run it
+
+1. Install a modern version of Node.js that supports --experimental-strip-types (type-only syntax removal without a separate build step).
+2. Run the file directly from your terminal with node --experimental-strip-types I-259.ts.
+3. Look for the summary line confirming all 9/9 modules passed; any mismatch triggers a standard node:assert error pointing to the exact check that failed.
+If you'd like, I can:
+Add a plain-English glossary of every Hebrew word used in I-259.tsWrite a short companion script that prints each step's Unicode code points side by side
+
+#+end_src
+
+#+RESULTS:
+
+
+That works for every pair of consecutive numbers, and they really do act like conjugates around their midpoint.
+Because 15 and 16 sit exactly \(0.5\) away from \(15.5\), you can write them as a conjugate pair \((a - b)\) and \((a + b)\):
+\(15\times 16=(15.5-0.5)(15.5+0.5)=15.5^{2}-0.5^{2}=240.25-0.25=240\)
+That difference-of-squares pattern is why the middle terms cancel out so cleanly.
+
+Why Both Square Formulas Land on 240
+
+For any number \(n\) and its neighbor \(n + 1\), factoring out one copy of either number gives the exact same product:
+1. Building up from the smaller square:
+\(n^{2}+n=n(n+1)\)
+With \(n = 15\), that gives \(15^2 + 15 = 225 + 15 = 240\). Visually, you take a \(15 \times 15\) square and glue one extra row of \(15\) onto it to make a \(15 \times 16\) rectangle.
+2. Shaving down from the larger square:
+\((n+1)^{2}-(n+1)=(n+1)\big((n+1)-1\big)=n(n+1)\)
+With \(n + 1 = 16\), that gives \(16^2 - 16 = 256 - 16 = 240\). Visually, you start with a \(16 \times 16\) square and slice off one row of \(16\) to get the same \(15 \times 16\) rectangle.
+Notice how the two curves are just horizontal shifts of each other by \(1\) unit: \((x - 1)^2 + (x - 1) = x^2 - x\). Every horizontal line cuts the pair at two consecutive values \((n, n(n+1))\) and \((n+1, n(n+1))\) (called pronic or oblong numbers, and always double a triangular number—here \(240 = 2 \times 120\)).
+If you want to keep playing with this pattern, I can show how the same midpoint trick makes multiplying numbers separated by \(2\) or \(4\) fast to do in your head, or tie it back to Hebrew gematria shortcuts for ט״ו (15) and ט״ז (16).

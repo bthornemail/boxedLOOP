@@ -693,6 +693,44 @@ Discount:
 (12 + 8) * 3 - 4
 #+end_example
 
+#+begin_src shell :var input=expr-input :results output
+
+max=5
+
+for i in 1 2 3 4 5; do
+    if [ "$i" -eq 2 ]; then continue; fi
+    if [ "$i" -eq 4 ]; then break; fi
+    echo "$i"
+    for ((i = 1; i <= max; i++)); do
+	    echo "Count: $i"
+    done
+    for item in {0..9}; do
+	    # commands using "$item"
+    done
+
+    for Y in {A..Z}; do
+	    echo "Color: $color"
+    done
+    myfunc() {
+      AEIOU=('A' 'E' 'I' 'O' 'U')
+      for ((i = 0; i < 10; i++)); do
+        Fruits=("${AEIOU[@]}" $i)    # Push
+        for ((i = 0; i < 26; i++)); do
+          Fruits+=($i)                 # Also push
+        done
+      done
+    echo "${Fruits[@]@K}"
+}
+
+# result=$(myfunc)
+echo "$(myfunc)"
+for i in {1..5}; do
+    echo "Attempt $i"
+  done
+    for f in *.txt; do cp "$f" "$f.log"; done
+done
+
+#+end_src
 #+begin_src js :var input=expr-input :results output
 function expr(strings, ...values) {
   const raw = strings.reduce((acc, s, i) => acc + s + (values[i] ?? ""), "");
