@@ -1,0 +1,186 @@
+#+name: sample-input
+#+begin_example
+alpha
+beta
+gamma
+#+end_example
+
+#+begin_src bash :stdin sample-input :results output
+grep beta
+#+end_src
+
+
+In Org Babel, the :session header argument keeps a live interpreter running across code blocks, so variables, imports, working directories, and functions persist instead of starting fresh on every run (none is the default). [1] (https://orgmode.org/manual/Environment-of-a-Code-Block.html), [2] (https://orgmode.org/worg/org-contrib/babel/languages/ob-doc-python.html)
+
+Basic usage
+
+Pass a session name (or leave it unnamed to share the language's default session buffer): [1] (https://orgmode.org/manual/Environment-of-a-Code-Block.html)
+org
+#+begin_src python :session *py-analysis*
+x = [10, 20, 30]
+len(x)
+#+end_src
+
+#+begin_src python :session *py-analysis*
+sum(x)
+#+end_src
+Use code with caution.
+• Named vs. unnamed sessions: Naming a session (like *py-analysis*) isolates projects in separate interpreter buffers. Different languages can also run separate sessions side by side in the same file.
+• Return values vs. printed output: Outside a session, Python blocks wrap code in a function and require an explicit return statement. Inside a :session, Org evaluates top-level code and returns the final expression by default (:results value), or captures stdout when you add :results output. One commenter on Emacs Stack Exchange points out that to return multiple values from a Python session block, you can either use print statements or place the values in a final tuple.
+• Working directory behavior: Combining :dir with :session sets the starting directory only when creating a new session—it won't change the directory of a session that is already running. [1] (https://orgmode.org/worg/org-contrib/babel/intro.html), [2] (https://emacs.stackexchange.com/questions/45114/org-babel-python-with-session), [3] (https://orgmode.org/org.html), [4] (https://orgmode.org/worg/org-contrib/babel/languages/ob-doc-python.html), [5] (https://orgmode.org/manual/Environment-of-a-Code-Block.html)
+
+Setting a default session for a file or subtree
+
+Instead of typing :session on every code block, set header-args once at the top of the file or under a heading using Org properties (as described in the Environment of a Code Block documentation): [1] (https://orgmode.org/manual/Environment-of-a-Code-Block.html)
+org
+#+PROPERTY: header-args:python :session *py-analysis*
+Use code with caution.
+Or scoped to a single section:
+org
+* Data exploration
+:PROPERTIES:
+:header-args:python: :session *exploration*
+:END:
+Use code with caution.
+After adding or editing a #+PROPERTY: line, press C-c C-c on that line so Org refreshes buffer properties.
+
+Passing values between different sessions
+
+Sessions don't share memory with each other (or across languages), so name the source block and pass its result into the next block with :var: [1] (https://stackoverflow.com/questions/60152256/get-value-of-a-variable-from-another-session-in-org-mode)
+org
+#+name: make_temp
+#+begin_src bash :session *one* :results output
+tmpdir="$(mktemp -d)"
+echo "$tmpdir"
+#+end_src
+
+#+begin_src bash :session *two* :results output :var dir=make_temp
+echo "Using $dir"
+#+end_src
+Use code with caution.
+
+Handy session key bindings
+
+From the Org Manual key bindings reference: [1] (https://orgmode.org/manual/Key-bindings-and-Useful-Functions.html)
+• C-c C-c: Execute the current code block (org-babel-execute-src-block).
+• M-UP: Load the current block into its session (org-babel-load-in-session).
+• M-DOWN: Jump straight to the live session buffer (org-babel-pop-to-session).
+• C-c C-v z / org-babel-switch-to-session-with-code: Inspect the session buffer alongside your source block.
+If you're hitting a specific snag, tell me:
+• The language (Python, R, Bash, Elisp, etc.)
+• Your header args or snippet (or error output)
+I can help debug the session setup or tune :results formatting.
+
+Not quite—M-up sends the code block itself into the live session buffer, while M-down only jumps your cursor to that session buffer. Neither one pipes arbitrary data into a running command's stdin. [1] (https://orgmode.org/manual/Key-bindings-and-Useful-Functions.html)
+
+What each binding actually does
+
+• M-up (org-babel-load-in-session, also C-c C-v l): Feeds the current code block's code (expanded with any :var headers) directly into the session's interactive prompt so you can inspect or continue working with it there, rather than inserting a #+RESULTS: block back in your Org file.
+• M-down (org-babel-pop-to-session): Moves point into the session's comint/REPL buffer without sending any code. Once your cursor is inside that buffer, anything you type at the prompt goes directly to the interactive process (for instance, replying to a debugger prompt). [1] (https://orgmode.org/manual/Key-bindings-and-Useful-Functions.html)
+
+How to actually feed stdin to a block
+
+If you want to pipe text or data into a command's standard input from Org:
+1. Name the data block (or example/table) with #+name:.
+2. Pass it to a shell block using the :stdin header argument: [1] (https://orgmode.org/worg/org-contrib/babel/languages/ob-doc-shell.html)
+org
+#+name: sample-input
+#+begin_example
+alpha
+beta
+gamma
+#+end_example
+
+#+begin_src bash :stdin sample-input :results output
+grep beta
+#+end_src
+Use code with caution.
+Note one catch from the Org Babel shell documentation: using :stdin on a shell block forces a temporary non-session shell instead of running inside your persistent :session. If you need stdin inside an active :session, redirect or pipe explicitly inside the code block instead (for example, grep beta <<'EOF' ... EOF). [1] (https://orgmode.org/worg/org-contrib/babel/languages/ob-doc-shell.html)
+If you tell me whether you're trying to pipe data into a command or answer an interactive prompt (like input() or pdb), I can show the cleanest setup for your language.
+
+
+#+name: expr-input
+#+begin_example
+(12 + 8) * 3 - 4
+#+end_example
+
+#+begin_src js :var input=expr-input :results output
+function expr(strings, ...values) {
+  const raw = strings.reduce((acc, s, i) => acc + s + (values[i] ?? ""), "");
+  // Tokenize numbers, operators, and parens
+  return raw.match(/\d+(?:\.\d+)?|[()+\-*/]/g) ?? [];
+}
+
+// Use the tagged template literal directly
+console.log("Tagged:", expr`(12 + 8) * 3 - 4`);
+
+// Or pass the Org block text into the same tag function
+console.log("From block:", expr([input.trim()]));
+#+end_src
+
+
+#+name: expr-input
+#+begin_example
+< ⠸⠸⡕⠫⠰⠱⠰⠲⠱⠳⠱⠱⠲⡅⠱⠶⠸⠱⠰⠰⠰⠰⠰⠰⠰⠰⠸⠸
+  { 10000168100000000
+   `9999[U]99999999
+    1681[L]01[F]36[R]98[B]63
+    8888[D]88888888'
+   10000168100000001 }
+   88U+010213112E16810000000088 >
+#+end_example
+
+
+#+begin_src js :var input=expr-input :results output
+  function expr(strings, ...values) {
+      const raw = strings.reduce((acc, s, i) => acc + s + (values[i] ?? ""), "");
+      // Tokenize numbers, operators, and parens
+      return raw.match(/\d+(?:\.\d+)?|[()\[\]<>{}+\-*/]/g) ?? [];
+  }
+
+  // Use the tagged template literal directly
+  console.log("Tagged:", expr`${input}`);
+
+  // Or pass the Org block text into the same tag function
+  console.log("From block:", expr([input.trim()]));
+#+end_src
+
+#+RESULTS:
+#+begin_example
+Tagged: [
+  '<',                 '{',
+  '10000168100000000', '9999',
+  '[',                 ']',
+  '99999999',          '1681',
+  '[',                 ']',
+  '01',                '[',
+  ']',                 '36',
+  '[',                 ']',
+  '98',                '[',
+  ']',                 '63',
+  '8888',              '[',
+  ']',                 '88888888',
+  '10000168100000001', '}',
+  '88',                '+',
+  '010213112',         '16810000000088',
+  '>'
+]
+From block: [
+  '<',                 '{',
+  '10000168100000000', '9999',
+  '[',                 ']',
+  '99999999',          '1681',
+  '[',                 ']',
+  '01',                '[',
+  ']',                 '36',
+  '[',                 ']',
+  '98',                '[',
+  ']',                 '63',
+  '8888',              '[',
+  ']',                 '88888888',
+  '10000168100000001', '}',
+  '88',                '+',
+  '010213112',         '16810000000088',
+  '>'
+]
+#+end_example

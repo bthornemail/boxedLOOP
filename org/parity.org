@@ -1,0 +1,45 @@
+To read a stream line by line in a POSIX shell or Bash, use while IFS= read -r line fed by input redirection (<) or process substitution (< <(...)).⁠YouTube·You Suck at Programming +1
+bash
+
+while IFS= read -r line || [[ -n "$line" ]]; do
+  printf '%s\n' "$line"
+done < input.txt
+Use code with caution.
+
+Why each piece matters
+
+• IFS= clears the Input Field Separator for that single read call so leading and trailing spaces or tabs aren't stripped.
+• -r keeps backslashes literal instead of treating them as escape characters.
+• || [[ -n "$line" ]] catches a final line that doesn't end with a newline character—without it, read returns a non-zero exit code on EOF and drops that last line.
+• < input.txt instead of cat input.txt | while ... keeps the loop in the current shell. Piping runs the right side in a subshell, so any variables you update inside the loop disappear when it finishes.⁠Linuxize +1
+
+Common stream sources
+
+Read live output from another command (Bash/Zsh) using process substitution so variables still persist after the loop:⁠Stack Overflow +1
+bash
+while IFS= read -r line; do
+  printf 'got: %s\n' "$line"
+done < <(tail -f /var/log/app.log)
+Use code with caution.
+If the command writes to stderr (descriptor 2) instead of stdout (descriptor 1), merge it with 2>&1 inside <(...).⁠Wikipedia +2
+Read one character at a time when data has no newlines (note that -n is a Bash extension; several commenters on Unix & Linux Stack Exchange point out that IFS= is still needed here so spaces and line endings aren't stripped):⁠Unix & Linux Stack Exchange +1
+bash
+while IFS= read -r -n 1 ch; do
+  printf '[%s]' "$ch"
+done
+Use code with caution.
+Split fields on a delimiter by setting IFS to the delimiter characters (for example, : or _-): 
+bash
+while IFS=: read -r user _ uid _; do
+  printf '%s (%s)\n' "$user" "$uid"
+done < /etc/passwd
+Use code with caution.
+
+Watch out for nested reads
+
+Inside a while read loop, standard input (fd 0) is already tied to the stream. A plain read prompt inside the loop—or commands like ssh and ffmpeg that consume stdin—will eat lines from your stream. Read interactive prompts from /dev/tty (read -r ans < /dev/tty) or redirect extra commands from /dev/null (< /dev/null). See the Linuxize Bash read guide for additional flags like timeouts and arrays.⁠GitHub +2
+If you're adapting this to a specific case, tell me:
+• Your shell (Bash, Zsh, POSIX sh, Fish)
+• The stream source (file, pipe, network socket, serial device)
+• Any format quirks (null-delimited, binary bytes, huge throughput)
+I can tailor the exact command or loop for it.

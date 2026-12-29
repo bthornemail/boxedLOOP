@@ -1,0 +1,37 @@
+
+#+name: bind-screen
+#+begin_src sh :var title="bind" :var file="new-screen" :tangle org/bind-screen.sh
+  screen -d -m -p $title -S $file -U
+  echo "[ok]"
+    
+#+end_src
+
+#+RESULTS: bind-screen
+: [ok]
+
+#+name: switch-screen
+#+begin_src sh :var file="new-screen" :tangle org/bind-screen.sh
+  session_id=build
+  for i in $(screen -ls); do
+      # echo $i
+      if [$i ~= ^/bind/*$]; then
+         echo "screen -r $session_id"
+      fi
+    done
+  # screen -d -m -p $title -S $file -U -x
+  echo "[ok]"
+#+end_src
+
+#+RESULTS: switch-screen
+| There                                       |
+| is                                          |
+| a                                           |
+| screen                                      |
+| on:                                       |
+| 25098.new-screen                            |
+| (Detached)                                  |
+| 1                                           |
+| Socket                                      |
+| in                                          |
+| /data/data/com.termux/files/home/.screen. |
+| [ok]                                        |

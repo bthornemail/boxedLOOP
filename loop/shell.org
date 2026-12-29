@@ -1,0 +1,7 @@
+
+#name: src
+#+begin_src tclsh
+puts [set "hello"]
+#+end_src
+
+#+RESULTS:

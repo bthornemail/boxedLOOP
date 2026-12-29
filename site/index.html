@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<!doctype html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XOR Breadboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+  <main>
+    <h1>Four-XOR virtual breadboard</h1>
+    <p>The 5T, 6T, 8T and 10T discrete-transistor XOR builds, generated from one description.
+      The Web Audio graph does the computing: bits are ±1 signals, each gate is a sum of the VCC rail, its inputs and
+      their product.
+      The canvas draws what the analysers read. Keys: <code>a</code>, <code>b</code>.</p>
+
+    <div class="controls">
+      <button id="power" aria-pressed="false">Power on (+5V)</button>
+      <button id="inA" aria-pressed="false">A = 0</button>
+      <button id="inB" aria-pressed="false">B = 0</button>
+      <label><input type="checkbox" id="sound"> Sound</label>
+      <label><input type="checkbox" id="probe"> Read 6T before its output stage</label>
+      <span id="status">Unpowered</span>
+    </div>
+
+    <div class="board-wrap"><canvas id="board" aria-label="Breadboard with four XOR circuits"></canvas></div>
+
+    <div class="panels">
+      <section class="panel">
+        <h2>Self-test (OfflineAudioContext)</h2>
+        <div class="scroll">
+          <table id="tests"></table>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Generated sourcemap</h2>
+        <div class="scroll">
+          <table id="sourcemap"></table>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:16px">
+      <h2>Description</h2>
+      <p>Rules are truth tables indexed by a·2+b. Add a rule, rewire a circuit, then regenerate: the grammar, audio
+        graph, canvas, sourcemap and self-test are all rebuilt from this text.</p>
+      <textarea id="desc" spellcheck="false"></textarea>
+      <div class="row"><button id="regen">Regenerate</button><button id="reset">Reset</button></div>
+      <pre id="error"></pre>
+    </section>
+  </main>
+
+  <script type="module" src="./src/app.mjs"></script>
+  <script>
+    var tty = '//cdn.jsdelivr.net/npm/eruda';
+    let device;
+    if ("usb" in navigator && "forget" in USBDevice.prototype) {
+      let el = document.createElement('div');
+      const button = document.createElement("button");
+      button.textContent = "click"
+      document.body.appendChild(el);
+      document.body.appendChild(button);
+      button.addEventListener("click", async (e) => {
+        navigator.usb.requestDevice({ filters: [{ "vendorId": 4292 }] })
+          .then(dev => {
+            device = dev;
+            console.debug(device);      // "Arduino Micro"
+            console.log(device.productName);      // "Arduino Micro"
+            console.log(device.manufacturerName); // "Arduino LLC"
+            return (device.open())
+          })
+          .then(() => device.selectConfiguration(1))
+          .then(() => device.claimInterace(2))
+          .then(() => device.controlTransferOut({
+            requestType: "class",
+            recipient: 'interface',
+            request: 0x22,
+            value: 0x01,
+            index: 0x02
+          }))
+          .then(() => { device.transferIn(5, 64) })
+          .then(result => {
+            const decoder = new TextDecoder()
+            console.log('Recieved:', decoder.deode(result))
+          })
+          .catch(error => { console.error(error); });
+
+      });
+    }
+  </script>
+</body>
+
+</html>

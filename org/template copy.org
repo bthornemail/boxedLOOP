@@ -1,0 +1,712 @@
+
+* Getting Started
+#+name: current-positon
+#+BEGIN_SRC sh :var filename=(buffer-file-name) :exports both
+  echo "$filename $(wc < $filename)"
+#+END_SRC
+
+#+name: sample-mnemonic
+#+begin_example
+alpha,beta,gamma,episilon,delta
+alpha,alpha,0000,0001,16
+alpha,beta,0000,0011,32
+alpha,gamma,0000,0111,64
+alpha,episilon,0000,1111,128
+beta,beta,0001,1111,256
+beta,gamma,0011,1111,
+beta,episilon,0111,1111
+episilon,episilon,1111,1111
+#+end_example
+
+#+name: mem-tokenizer
+#+begin_src bash :stdin sample-mnemonic :results output
+    #! /bin/bash
+    while IFS=",#" read -r rec_column1 rec_column2 rec_column3 rec_column4 rec_column5
+    do
+     echo "Displaying Record-$rec_column1"
+     echo "Quantity: $rec_column2"
+     echo "Price: $rec_column3"
+     echo "Value: $rec_column4"
+     echo "Discount: $rec_column5"
+     echo ""
+     
+  #  grep delta
+    done < <(tail -n +2 -)
+#+end_src
+
+* Operators
+#+NAME: double
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* 2 input)
+#+END_SRC
+
+
+#+NAME: squared
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* input input)
+#+END_SRC
+
+#+NAME: quadratic
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* (* 2 input) (* 2 input))
+#+END_SRC
+
+#+NAME: exponential
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* input input input)
+#+END_SRC
+
+#+NAME: binary-quadratic
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* (* 2 input) (* 2 input) (* 2 input)))
+#+END_SRC
+
+#+NAME: myriad-comment
+#+BEGIN_COMMENT
+  ancient Greek for ten thousand (μυριάς, murias)
+  In Hebrew the word רבבה (pronounced "revava") means 10,000, and is the highest number represented in Hebrew. Its sources go back to biblical times.[25]
+
+  ---
+
+  The term myriad is also used in the form "a myriad" for a 100 km × 100 km square (10,000 km2) the grid size of the British Ordnance Survey National Grid and the US Military Grid Reference System. It contains 100 hectads
+The Aegean numerals of the Minoan and Mycenaean civilizations included a symbol composed of a circle with four dashes 𐄫 to denote tens of thousands.[2]
+
+In classical Greek numerals, myriad was written as a capital mu: Μ. To distinguish this numeral from letters, it was sometimes given an overbar: M. Multiples were written above this sign. For example 
+M
+δ
+ϕ
+π
+β
+ is 4,582×10,000 or 45,820,000.
+ Μ
+
+ In his Sand Reckoner, Archimedes used "myriad myriad" (MM, one hundred million) as the basis for a numeration system of large powers of ten, which he used to count grains of sand.[4]
+In modern Greek, the word "myriad" is rarely used to denote 10,000, but a million is ekatommyrio (εκατομμύριο, lit. 'hundred myriad') and a thousand million is disekatommyrio (δισεκατομμύριο, lit. 'twice hundred myriad').
+#+END_COMMENT
+
+#+NAME: myriad
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* input input input input))
+#+END_SRC
+
+#+NAME: myriagon
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input))
+#+END_SRC
+
+#+NAME: myriagon-comment
+#+begin_comment
+In scientific notation, it is written as 104 or 1 E+4 (equivalently 1 E4) in E notation. It is the square of 100 and the square root of 100,000,000.
+
+The value of a myriad to the power of itself, 1000010000 = 1040000.
+
+It has a reduced totient of 500, and a totient of 4,000, with a total of 16 integers having a totient value of 10,000.[5][6]
+
+There are a total of 1,229 prime numbers less than ten thousand, a count that is itself prime.[7][8]
+
+A myriagon is a polygon with ten thousand edges and a total of 25 dihedral symmetry groups when including the myriagon itself, alongside 25 cyclic groups as subgroups.[9]
+
+In computing,
+65,536 kilobytes in decimal is equal to 10,000 kB in hexadecimal (the equivalent addressing ranges of 0 to 65,535 in decimal are 0 to FFFF in hex).
+NASA built a 10000-processor Linux computer (it is actually a 10,240-processor) called Columbia.[11][12]
+  
+    In physics,
+  Myria- (and myrio-)[15][16][17] is an obsolete metric prefix that denoted a factor of 10+4, ten thousand, or 10,000.
+  10,000 hertz, 10 kilohertz, or 10 kHz of the radio frequency spectrum falls in the very low frequency or VLF band and has a wavelength of 30 kilometres.
+  In orders of magnitude (speed), the speed of a fast neutron is 10000 km/s.
+  In acoustics, 10,000 hertz, 10 kilohertz, or 10 kHz of a sound signal at sea level has a wavelength of about 34  mm.
+  In music, a 10 kilohertz sound is a E♭9 in the A440 pitch standard, a bit more than an octave higher in pitch than the highest note on a standard piano.
+      In time
+
+    edit
+    10000 BC, 10000 BCE, or 10th millennium BC.
+    10000-year clock or the Clock of the Long Now is a mechanical clock designed to keep time for 10000 years.
+
+        In distances,
+      10 km, 10,000 m, or 1 E+4 m is equal to:
+      1 Scandinavian mil.
+      about 6.2137 English miles.
+      side of square with area 100 km2.
+      radius of a circle with area 100 π km2 ≈ 314.159 km2.
+            In religion,
+            The Bible,
+            has 52 references to ten thousand in the King James Version.[25]
+            Revelation 5:11 And I beheld, and I heard the voice of many angels round about the throne and the beasts and the elders: and the number of them was ten thousand times ten thousand, and thousands of thousands.[26]
+            hymn, Ten thousand times ten thousand.[27]
+            The Ten thousand martyrs.[28]
+
+            In sports,
+            In athletics, 10,000 meters, 10 kilometers, 10 km, or 10K (6.2 miles) is the final standard track event in a long-distance track event and a distance in other racing events such as running, cycling, and skiing.
+#+end_comment
+
+#+NAME: polygon
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* input
+     (* input input)
+     (* input input))
+#+END_SRC
+
+#+NAME: polyhedron
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input))
+#+END_SRC
+
+#+NAME: was
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* (* input input)
+     (* input input)
+     (* input input))
+#+END_SRC
+
+#+NAME: of
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input))
+#+END_SRC
+
+#+NAME: is
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* input
+     (* input input)
+     (* input input)
+     (* input input))
+#+END_SRC
+#+NAME: word
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input))
+#+END_SRC
+#+NAME: null
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* 
+     (* input input)
+     (* input input)
+     (* input input)
+     (* input input))
+#+END_SRC
+#+NAME: void
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input))
+#+END_SRC
+
+* Space
+#+RESULTS: null
+: 100000000
+
+#+name: zero-sphere
+#+RESULTS: void
+: 25600000000
+
+#+RESULTS: constant
+: 1000000000
+#+RESULTS: eve
+: 1000000000
+#+RESULTS: earth
+: 512000000000
+#+RESULTS: man
+: 10000000000
+#+RESULTS: epoch
+: 10240000000000
+#+RESULTS: woman
+: 100000000000
+#+RESULTS: genesis
+: 10240000000000
+
+
+#+NAME: constant
+#+BEGIN_SRC emacs-lisp :var input=10 base=10
+  (* base
+     (* input input)
+     (* input input)
+     (* input input)
+     (* input input))
+#+END_SRC
+
+#+NAME: earth
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input))
+#+END_SRC
+
+#+NAME: man
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* (* input input)
+     (* input input)
+     (* input input)
+     (* input input)
+     (* input input))
+#+END_SRC
+
+#+NAME: epoch
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input)
+     (* 2 input) (* 2 input))
+#+END_SRC
+
+#+NAME: woman
+#+BEGIN_SRC emacs-lisp :var input=10
+  (* input
+     (* input input)
+     (* input input)
+     (* input input)
+     (* input input)
+     (* input input))
+#+END_SRC
+
+
+#+RESULTS: double
+: 20
+#+RESULTS: squared
+: 100
+#+RESULTS: quadratic
+: 400
+#+RESULTS: exponential
+: 1000
+#+RESULTS: quadruple
+: 4000
+#+RESULTS: binary-quadratic
+: 8000
+#+RESULTS: myriad
+: 10000
+#+RESULTS: myriagon
+: 160000
+#+RESULTS: polygon
+: 100000
+#+RESULTS: polyhedron
+: 3200000
+#+RESULTS: was
+: 1000000
+#+RESULTS: of
+: 64000000
+#+RESULTS: is
+: 10000000
+#+RESULTS: word
+: 1280000000
+
+* Measurements
+:PROPERTIES:
+1. File-wide properties: #+PROPERTY: header-args :results output (use header-args+ to append instead of overwriting).
+   2. Subtree properties: Inside a heading's :PROPERTIES: drawer (:header-args:, :header-args:<LANG>:).
+:END:
+
+#+NAME: unit-square
+#+CALL: squared(input=double(2))
+
+#+NAME: unit-cube
+#+CALL: squared(input=squared(3))
+
+#+NAME: unit-volume
+#+CALL: squared(input=exponential(4))
+
+#+NAME: unit-space
+#+CALL: squared(input=unit-volume)
+
+#+RESULTS: unit-square
+: 16
+#+RESULTS: unit-cube
+: 81
+#+RESULTS: unit-volume
+: 4096
+#+NAME: unit
+#+RESULTS: unit-space
+: 16777216
+#+headers: :var min=2
+#+begin_src shell
+  
+#+end_src
+* Geometry
+#+name: make_mark
+#+begin_src bash :session *point* :results output
+tmpdir="$(mktemp -d)"
+echo "$tmpdir"
+#+end_src
+
+#+name: make_point
+#+HEADER: :var mark=make_mark
+#+begin_src bash :session *point* :results output
+markdir="$(mktemp -d)"
+echo "$mark\n $markdir"
+#+end_src
+
+#+RESULTS: make_point
+: $mark\n $markdir
+
+#+name: make_line
+#+begin_src bash :session *point* :results output :var dir=make_point
+echo "Using $dir"
+#+end_src
+
+#+RESULTS: make_line
+: Using /data/data/com.termux/files/usr/tmp/tmp.YwADG1Uuws
+
+#+name: make_plane
+#+HEADER: :var point=make_point
+#+begin_src bash :session *one* :results output :var dir=make_line
+tmpdir="$(mktemp -d)"
+echo "$tmpdir $point"
+#+end_src
+
+#+RESULTS: make_plane
+: /data/data/com.termux/files/usr/tmp/tmp.Zne018CYul /data/data/com.termux/files/usr/tmp/tmp.Q5Pm3CMSGy
+
+#+name: make_shape
+#+begin_src bash :session *two* :results output :var dir=make_plane
+echo "Using $dir"
+#+end_src
+
+#+name: sample-shape
+#+HEADER: :var mark=make_mark
+#+HEADER: :var point=make_point
+#+HEADER: :var line=make_line
+#+HEADER: :var plane=make_plane
+#+HEADER: :var shape=make_shape
+#+begin_src bash :stdin sample-shape :results output
+grep beta $mark
+#+end_src
+
+#+RESULTS:
+: beta: point line <<plane>>
+
+#+name: expr-input
+#+begin_example
+(12 + 8) * 3 - 4
+#+end_example
+#+begin_src js :var input=expr-input :results output
+function expr(strings, ...values) {
+  const raw = strings.reduce((acc, s, i) => acc + s + (values[i] ?? ""), "");
+  // Tokenize numbers, operators, and parens
+  return raw.match(/\d+(?:\.\d+)?|[()+\-*/]/g) ?? [];
+}
+
+// Use the tagged template literal directly
+console.log("Tagged:", expr`(12 + 8) * 3 - 4`);
+
+// Or pass the Org block text into the same tag function
+console.log("From block:", expr([input.trim()]));
+#+end_src
+
+#+name: make_space
+#+HEADER: :var point=make_point
+#+begin_src bash :session *one* :results output :var dir=make_line
+tmpdir="$(mktemp -d)"
+echo "$tmpdir $point"
+#+end_src
+* Language
+#+name: of-aleph
+#+begin_comment
+Aleph is often transliterated as U+02BE ʾ MODIFIER LETTER RIGHT HALF RING, based on the Greek spiritus lenis ʼ; for example, in the transliteration of the letter name itself, ʾāleph.[4]
+
+Origin
+
+edit
+The name aleph is derived from the West Semitic word for 'ox', as in the Biblical Hebrew word eleph (אֶלֶף) 'ox',[3] and the shape of the letter derives from a Proto-Sinaitic glyph that may have been based on an Egyptian hieroglyph, which depicts an ox's head.[5]
+
+Hieroglyph	Proto-Sinaitic	Phoenician	Paleo-Hebrew
+𓃾	Aleph	Aleph	Aleph
+In Modern Standard Arabic, the word أليف /ʔaliːf/ literally means 'tamed' or 'familiar', derived from the root ʔ-L-F, from which the verb ألِف /ʔalifa/ means 'to be acquainted with; to be on intimate terms with'.[6] In modern Hebrew, the same root ʔ-L-P (alef-lamed-peh) gives me'ulaf, the passive participle of the verb le'alef, meaning 'trained' (when referring to pets) or 'tamed' (when referring to wild animals).
+#+end_comment
+
+#+name: cmdline
+#+begin_src shell :tangle prompt.sh
+#!/bin/sh
+INPUT_STRING=hello 
+while [ "$INPUT_STRING" != "bye" ]
+do
+  echo "Please type something in (bye to quit)"
+  read INPUT_STRING
+  echo "You typed: $INPUT_STRING"
+done
+#+end_src
+
+wc -cw, the output always prints in the fixed order: lines, words, characters, bytes, max line length.)
+#+name: word-count
+#+begin_src shell
+  #!/bin/sh
+  #wc --help | head -n 1
+  for i in * 
+  do
+    #echo "Looping ... i is set to $i"
+    echo "-c $(wc -c $i)"
+    echo "-m $(wc -m $i)"
+    echo "-l $(wc -l $i)"
+    echo "-w $(wc -w $i)"
+    wc -cmlL < $i
+    grep AEIOU $i | wc -l
+  done
+#+end_src
+
+  X=5
+$ export X
+$ ./test.sh
+  ... output of test.sh ...
+$ X=hello
+$ ./test.sh
+  ... output of test.sh ...
+$ X=test.sh
+$ ./test.sh
+  ... output of test.sh ...
+Then try it again, with $X as the name of an existing file, such as /etc/hosts.
+
+
+  #+name test-word
+#+begin_src shell :var X="template.org"
+  #!/bin/sh
+  echo $X | grep "[^0-9]" > /dev/null 2>&1
+  if [ "$?" -eq "0" ]; then
+      # If the grep found something other than 0-9
+      # then it's not an integer.
+      # echo "Sorry, wanted a number"
+      [ -n "$X" ] && \
+      echo "X is of nonzero length"
+      [ "$X" = "hello" ] && \
+          echo "X matches the string \"hello\""
+      [ "$X" != "hello" ] && \
+          echo "X is not the string \"hello\""
+      [ -f "$X" ] && \
+          echo "X is the path of a real file" || \
+              echo "No such file: $X"
+      [ -x "$X" ] && \
+          echo "X is the path of an executable file"
+      [ "$X" = $BASH_SOURCE ] && \
+          echo "X is the path of this file"
+      [ "$X" -nt "/etc/passwd" ] && \
+          echo "X is a file which is newer than /etc/passwd"
+  else
+      # The grep found only 0-9, so it's an integer. 
+      # We can safely do a test on it.
+      [ -n "$X" ] && \
+  	echo "X is of nonzero length"
+      [ "$X" = "0" ] && \
+       echo "X is the string or number \"0\""
+      if [ "$?" -eq "0" ]; then
+  	# If the grep found something other than 0-9
+  	# then it's not an integer.
+  	echo "Sorry, wanted a number"
+      fi
+      if [ "$X" -lt "0" ]
+      then
+          echo "X is less than zero"
+      fi
+      if [ "$X" -gt "0" ]; then
+          echo "X is more than zero"
+      fi
+      [ "$X" -le "0" ] && \
+          echo "X is less than or equal to  zero"
+      [ "$X" -ge "0" ] && \
+          echo "X is more than or equal to zero"
+      if [ "$X" -eq "7" ]; then
+  	echo "You entered the magic number!"
+     fi
+  fi
+
+  exit 0
+#+end_src
+
+#+name: digest-vocab
+#+begin_src shell
+  string="foo:bar:
+  foobar is a
+  fie of a
+  foo"
+  old_ifs="$IFS"
+  IFS='\n'
+  for i in $string
+  do
+      echo "'$i' is the splitted word"
+  done
+#+end_src
+:file plot.png :dir /scp:dand@yakuba.princeton.edu:
+
+#+RESULTS: current-positon
+: /data/data/com.termux/files/home/loop/template.org  333 1221 8024
+
+#+RESULTS: mem-tokenizer
+#+begin_example
+Displaying Record-alpha
+Quantity: alpha
+Price: 0000
+Value: 0001
+Discount: 16
+
+Displaying Record-alpha
+Quantity: beta
+Price: 0000
+Value: 0011
+Discount: 32
+
+Displaying Record-alpha
+Quantity: gamma
+Price: 0000
+Value: 0111
+Discount: 64
+
+Displaying Record-alpha
+Quantity: episilon
+Price: 0000
+Value: 1111
+Discount: 128
+
+Displaying Record-beta
+Quantity: beta
+Price: 0001
+Value: 1111
+Discount: 256
+
+Displaying Record-beta
+Quantity: gamma
+Price: 0011
+Value: 1111
+Discount: 
+
+Displaying Record-beta
+Quantity: episilon
+Price: 0111
+Value: 1111
+Discount: 
+
+Displaying Record-episilon
+Quantity: episilon
+Price: 1111
+Value: 1111
+Discount: 
+
+#+end_example
+
+#+RESULTS: digest-vocab
+| 'foo:bar: |    |     |          |      |
+| foobar    | is | a   |          |      |
+| fie       | of | a   |          |      |
+| foo'      | is | the | splitted | word |
+
+#+RESULTS:
+| X | is | of  | nonzero | length |       |       |      |             |
+| X | is | not | the     | string | hello |       |      |             |
+| X | is | the | path    | of     | a     | real  | file |             |
+| X | is | a   | file    | which  | is    | newer | than | /etc/passwd |
+
+#+RESULTS: word-count
+| -c  | 4739 | #template.org# |     |
+| -m  | 4739 | #template.org# |     |
+| -l  |  178 | #template.org# |     |
+| -w  |  730 | #template.org# |     |
+| 178 | 4739 | 4739           | 103 |
+| 0   |      |                |     |
+| -c  | 8674 | index.org      |     |
+| -m  | 8658 | index.org      |     |
+| -l  |  211 | index.org      |     |
+| -w  | 2044 | index.org      |     |
+| 211 | 8658 | 8674           | 143 |
+| 6   |      |                |     |
+| -c  |  712 | loop.sh        |     |
+| -m  |  712 | loop.sh        |     |
+| -l  |   29 | loop.sh        |     |
+| -w  |  107 | loop.sh        |     |
+| 29  |  712 | 712            |  87 |
+| 1   |      |                |     |
+| -c  | 3877 | template.org   |     |
+| -m  | 3877 | template.org   |     |
+| -l  |  152 | template.org   |     |
+| -w  |  534 | template.org   |     |
+| 152 | 3877 | 3877           | 103 |
+| 0   |      |                |     |
+| -c  | 2281 | template.org~  |     |
+| -m  | 2281 | template.org~  |     |
+| -l  |   79 | template.org~  |     |
+| -w  |  359 | template.org~  |     |
+| 79  | 2281 | 2281           | 395 |
+| 0   |      |                |     |
+|     |      |                |     |
+* Results
+
+
+#+NAME: light
+#+BEGIN_SRC emacs-lisp :var constant=void metric=word
+  (/ constant metric)
+#+END_SRC
+#+NAME: darkness
+#+BEGIN_SRC emacs-lisp :var constant=null metric=light
+  (/ constant metric) 
+#+END_SRC
+#+NAME: day
+#+BEGIN_SRC emacs-lisp :var constant=myriad metric=light
+  (/ (* metric constant)  (+ metric constant))
+#+END_SRC
+#+NAME: night
+#+BEGIN_SRC emacs-lisp :var constant=myriad metric=darkness
+  (/ (* metric constant) (+ metric constant)) 
+#+END_SRC
+
+
+#+RESULTS: light
+: 20
+#+RESULTS: darkness
+: 5000000
+#+RESULTS: day
+: 0
+#+RESULTS: night
+: 0
+
+
+#+name: modal-input
+#+begin_example
+< ⠸⠸⡕⠫⠰⠱⠰⠲⠱⠳⠱⠱⠲⡅⠱⠶⠸⠱⠰⠰⠰⠰⠰⠰⠰⠰⠸⠸
+  { 10000168100000000
+   `9999[U]99999999
+    1681[L]01[F]36[R]98[B]63
+    8888[D]88888888'
+   10000168100000001 }
+   88U+010213112E16810000000088 >
+#+end_example
+
+#+name: modal-example
+#+begin_src js :var input=modal-input :results output
+  function expr(strings, ...values) {
+      const raw = strings.reduce((acc, s, i) => acc + s + (values[i] ?? ""), "");
+      // Tokenize numbers, operators, and parens
+      return raw.match(/\d+(?:\.\d+)?|[()\[\]<>{}+\-*/]/g) ?? [];
+  }
+
+  // Use the tagged template literal directly
+  console.log("Tagged:", expr`${input}`);
+
+  // Or pass the Org block text into the same tag function
+  console.log("From block:", expr([input.trim()]));
+#+end_src
+
+#+name: expr-input
+#+begin_example
+(12 + 8) * 3 - 4
+#+end_example
+
+#+begin_src js :var input=expr-input :results output
+function expr(strings, ...values) {
+  const raw = strings.reduce((acc, s, i) => acc + s + (values[i] ?? ""), "");
+  // Tokenize numbers, operators, and parens
+  return raw.match(/\d+(?:\.\d+)?|[()+\-*/]/g) ?? [];
+}
+
+// Use the tagged template literal directly
+console.log("Tagged:", expr`(12 + 8) * 3 - 4`);
+
+// Or pass the Org block text into the same tag function
+console.log("From block:", expr([input.trim()]));
+#+end_src
+
+
+#+RESULTS: modal-example
+#+RESULTS: expr-example

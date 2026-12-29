@@ -1,0 +1,44 @@
+<script src="//cdn.jsdelivr.net/npm/eruda"></script>
+<script>eruda.init();</script>
+
+<button>Connect</button>
+<script>
+
+  if ("serial" in navigator) {
+      // The Web Serial API is supported.
+      console.log("ready");
+  }
+  navigator.serial.addEventListener("connect", (e) => {
+      // Connect to `e.target` or add it to a list of available ports.
+  });
+
+  navigator.serial.addEventListener("disconnect", (e) => {
+      // Remove `e.target` from the list of available ports.
+  });
+
+  navigator.serial.getPorts().then((ports) => {
+      // Initialize the list of available ports with `ports` on page load.
+      console.log(ports);
+      const body = document.querySelector('body')
+      const p = document.createElement('p')
+      p.textContent = JSON.stringify(p)
+      body.appendChild(p)
+  });
+  const button = document.querySelector('button')
+  button.addEventListener("click", async () => {
+      // Prompt user to select any serial port.
+      const port = await navigator.serial.requestPort();
+      const usbVendorId = 0xabcd;
+      navigator.serial
+          .requestPort({ filters: [{ usbVendorId }] })
+          .then((port) => {
+	      // Connect to `port` or add it to the list of available ports.
+	      console.log(port)
+	  })
+          .catch((e) => {
+	      // The user didn't select a port.
+	  });
+  });
+
+  
+</script>

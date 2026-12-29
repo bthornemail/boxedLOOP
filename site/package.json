@@ -1,0 +1,17 @@
+{
+  "name": "audio",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "xor": "node src/xor.mjs",
+    "pan": "node src/panner.mjs",
+    "test": "node test/test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "node-web-audio-api": "^2.2.0"
+  }
+}

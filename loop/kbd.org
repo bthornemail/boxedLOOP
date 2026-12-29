@@ -1,0 +1,198 @@
+#+STARTUP: shrink
+
+{add,find,get,validate}
+{call,find,seek,validate}
+{join,compose,bind,apply}
+    add                 print a new compose sequence
+    find                find sequences matching given output
+    get                 get sequences matching given key inputs
+    validate            validate compose config file
+
+#+ORGTBL: SEND table_name  orgtbl-to-unicode :splice t :skip 2 :skipcols (2 3) 
+#+name: prime-k-tuple-indexer
+|   |  N |   N^2 |    N^3 | N^4 |   sqrt(n) | sqrt[4](N) |
+|---+----+------+-------+----+-----------+------------|
+| / | <> |    < |       |  > |         < |          > |
+| # |  1 |    1 |     1 |  1 |         1 |  1.1892071 |
+| # | 16 | 4096 | 65536 |  4 |         2 |          1 |
+| # |  9 |  729 |  6561 |  3 | 1.7320508 |  1.3160740 |
+#+TBLFM: $2=$2^2::$3=$2^3::$4=$2^4::$5=sqrt($2)::$6=sqrt(sqrt(($2)))
+
+
+#+ORGTBL: SEND table_name  orgtbl-to-csv  :splice t :skip 2  :skipcols (2 3) 
+#+name: prime-moduls-metron
+| N | N^2 | N^3 | N^4 | sqrt(n) | sqrt[4](N) |
+|---+----+----+----+---------+------------|
+| / |  < |    |  > |       < |          > |
+| 1 |  1 |  1 |  1 |       1 |          1 |
+| 2 |  4 |  8 | 16 |  1.4142 |     1.1892 |
+| 3 |  9 | 27 | 81 |  1.7321 |     1.3161 |
+|---+----+----+----+---------+------------|
+#+TBLFM: $2=$1^2::$3=$1^3::$4=$1^4::$5=sqrt($1)::$6=sqrt(sqrt(($1)))
+
+
+/* BEGIN RECEIVE ORGTBL table_name  */
+/* END RECEIVE ORGTBL table_name */ 
+
+#+BEGIN_SRC emacs-lisp
+  (defun in-interval (bounds el)
+    (and (>= el (car bounds)) (<= el (cadr bounds))))
+#+END_SRC
+
+
+#+ORGTBL: SEND prime-k-tuple-indexer  orgtbl-to-csv  :splice t :skip 2  :skipcols (2 3) 
+#+name: phase-shift-calculator 
+| lower bound | upper bound | frequency |
+|-------------+-------------+-----------|
+|           1 |         1.9 |         2 |
+|           2 |         2.9 |         4 |
+|           3 |         3.9 |         1 |
+|           4 |         4.9 |         2 |
+ #+TBLFM: $3='(length (org-lookup-all '($1 $2) '(remote(prime-k-tuple-indexer,@2$3..@>$2)) nil 'in-interval));N
+
+
+#+name: character-map-table
+| COMPOSE    | EVENT   | RESULT | MODALITY |
+|------------+---------+--------+----------|
+| <Multi_key> | <g> <a> | "α"    | "%L"     |
+| <Multi_key> | <g> <b> | "β"    |          |
+| <Multi_key> | <g> <g> | "γ"    |          |
+
+
+#+name: syntax-symbol-table
+| TERMIMNAL      | META | NON-TERMINALS                                         | EOL |                              |   |                              |   |
+|----------------+------+-------------------------------------------------------+-----+------------------------------+---+------------------------------+---|
+| SYNTAX         | =    | { PRODUCTION }                                        | .   | ⠸⠸⡕⠫⠰⠱⠰⠲⠱⠳⠱⠱⠲⡅⠱⠶⠸⠱⠰⠰⠰⠰⠰⠰⠰⠰⠸⠸ |   |                              | 9 |
+| PRODUCTION     | =    | IDENTIFIER "=" EXPRESSION "."                         | .   |                              |   |                              |   |
+| EXPRESSION     | =    | TERM { "\vert{}" TERM }                                     | .   |                              |   | 10000168100000000            |   |
+| TERM           | =    | FACTOR { FACTOR }                                     |     |                              |   | 9999[U]99999999              |   |
+| FACTOR         | =    | IDENTIFIER                                            |     |                              |   | 1681[L]01[F]36[R]98[B]63     |   |
+|                | \vert    | "[" EXPRESSION "]"                                    |     |                              |   | 8888[D]88888888              |   |
+|                | \vert    | "(" EXPRESSION ")"                                    |     |                              |   | 10000168100000001            |   |
+|                | \vert    | "{" EXPRESSION "}"                                    | .   |                              |   | 88U+010213112E16810000000088 |   |
+| IDENTIFIER     | =    | letter { letter }                                     | .   |                              |   |                              |   |
+| LITERAL        | =    | """" character { character } """"                     | .   |                              |   |                              |   |
+|----------------+------+-------------------------------------------------------+-----+------------------------------+---+------------------------------+---|
+| syntax         | =    | rule [ syntax ]                                       | .   |                              |   |                              |   |
+| rule           | =    | opt-whitespace "<" rule-name ">" opt-whitespace "::=" |     |                              |   |                              |   |
+|                |      | opt-whitespace expression line-end                    | .   |                              |   |                              |   |
+| opt-whitespace | =    | { " " }                                               | .   |                              |   |                              |   |
+| expression     | =    | list [ "\vert{}" expression ]                               | .   |                              |   |                              |   |
+| line-end       | =    | opt-whitespace EOL \vert line-end line-end                | .   |                              |   |                              |   |
+| list           | =    | term [ opt-whitespace list ]                          | .   |                              |   |                              |   |
+| term           | =    | literal \vert "<" rule-name ">"                           | .   |                              |   |                              |   |
+| literal        | =    | """" text """" \vert "'" text "'"                         | .   |                              |   |                              |   |
+
+
+#+name: nomos
+#+begin_src bash :session *alpha* :results output
+tmpdir="$(mktemp -d)"
+echo "$tmpdir"
+#+end_src
+
+#+name: logos
+#+begin_src bash :session *beta* :results output :var dir=make_temp
+echo "Using $dir"
+#+end_src
+Use code with caution.
+
+
+#+name: pathos
+#+begin_src bash :stdin sample-input :results output
+grep beta
+#+end_src
+
+#+name: kairos
+#+begin_example
+#+end_example
+
+
+#+name: sample-control-keys
+#+begin_example
+alpha
+beta
+gamma
+#+end_example
+
+#+name: sample-compose-keys
+#+begin_example
+alpha
+beta
+gamma
+#+end_example
+
+#+begin_src bash :stdin sample-input :results output
+grep beta
+#+end_src
+
+
+#+name: termux-key-bind
+#+begin_src sh :dir ~/.termux :file termux.properties
+  #!/bin/bash
+  export $XCOMPOSEFILE=$HOME/.XCompose
+  compose=<(cat ../../usr/share/X11/locale/en_US.UTF-8/Compose)
+  properties=<(cat ~/.termux/termux.properties)
+  
+  mkdir -p ~/.termux
+  cat <<'EOF' > ~/.termux/termux.properties
+  extra-keys = [ \
+  ['ESC','/','-','HOME','UP','END','PGUP'], \
+  ['TAB','CTRL','ALT','LEFT','DOWN','RIGHT','PGDN'] \
+  ]
+  EOFg
+  extra-keys = [[ \
+  {key: ESC, popup: {macro: "CTRL d", display: "tmux exit"}}, \
+  {key: CTRL, popup: {macro: "CTRL f BKSP", display: "tmux ←"}}, \
+  {key: ALT, popup: {macro: "CTRL f TAB", display: "tmux →"}}, \
+  {key: TAB, popup: {macro: "ALT a", display: "A-a"}}, \
+  {key: LEFT, popup: HOME}, \
+  {key: DOWN, popup: PGDN}, \
+  {key: UP, popup: PGUP}, \
+  {key: RIGHT, popup: END} \
+  ]]
+
+  termux-reload-settings
+  echo "Toggle the extra-keys bar on or off anytime with Volume Up + Q (or Volume Up + K), or by swiping from the left edge and long-pressing Keyboard"
+
+#+end_src
+include "%L"
+<Multi_key> <minus> <period> : "−" U2212 # MINUS SIGN
+<Multi_key> <colon> <asciicircum> : "👍"
+#+name: meridian-proxy
+#+begin_src sh :dir ~/.termux :file termux.properties
+  #!/bin/bash
+  compose=<(cat ../../usr/share/X11/locale/en_US.UTF-8/Compose)
+  export $XCOMPOSEFILE=$HOME/.XCompose
+  ~/.termux/termux.properties
+  mkdir -p ~/.termux
+  include "%L"    
+  cat <<'EOF' > ~/.termux/termux.properties
+        extra-keys = [ \
+          ['ESC','/','-','HOME','UP','END','PGUP'], \
+          ['TAB','CTRL','ALT','LEFT','DOWN','RIGHT','PGDN'] \
+        ]
+        EOFg
+    extra-keys = [[ \
+    		  {key: ESC, popup: {macro: "CTRL d", display: "tmux exit"}}, \
+    									      {key: CTRL, popup: {macro: "CTRL f BKSP", display: "tmux ←"}}, \
+    									        {key: ALT, popup: {macro: "CTRL f TAB", display: "tmux →"}}, \
+    										  {key: TAB, popup: {macro: "ALT a", display: "A-a"}}, \
+    										    {key: LEFT, popup: HOME}, \
+    										      {key: DOWN, popup: PGDN}, \
+    										        {key: UP, popup: PGUP}, \
+    											  {key: RIGHT, popup: END} \
+    											  ]]
+
+      termux-reload-settings
+      echo "Toggle the extra-keys bar on or off anytime with Volume Up + Q (or Volume Up + K), or by swiping from the left edge and long-pressing Keyboard"
+      
+#+end_src
+
+
+#+begin__src sh
+myfunc() {
+mapfile -t lines < devices.txt
+}
+Capture the output
+result=$(myfunc)
+#+end__src

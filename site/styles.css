@@ -1,0 +1,223 @@
+    :root {
+        --bg: #f4f1ea;
+        --surface: #fffdf8;
+        --ink: #1f2328;
+        --muted: #646a73;
+        --line: #d8d2c4;
+        --board: #efe9dc;
+        --hole: #cfc6b3;
+        --gate: #fffdf8;
+        --gate-line: #8b8577;
+        --wire-hi: #d9480f;
+        --wire-lo: #3b6ea8;
+        --wire-off: #b9b2a3;
+        --ok: #2b8a3e;
+        --bad: #c92a2a;
+        --accent: #1f2328;
+        --accent-ink: #fffdf8;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+            --bg: #15171a;
+            --surface: #1d2024;
+            --ink: #e8e6e1;
+            --muted: #9aa0a8;
+            --line: #33373d;
+            --board: #202429;
+            --hole: #353a41;
+            --gate: #262a30;
+            --gate-line: #6d7480;
+            --wire-hi: #ff8a4c;
+            --wire-lo: #6ea8ea;
+            --wire-off: #4a5059;
+            --ok: #69db7c;
+            --bad: #ff8787;
+            --accent: #e8e6e1;
+            --accent-ink: #15171a;
+        }
+    }
+
+    :root[data-theme="dark"] {
+        --bg: #15171a;
+        --surface: #1d2024;
+        --ink: #e8e6e1;
+        --muted: #9aa0a8;
+        --line: #33373d;
+        --board: #202429;
+        --hole: #353a41;
+        --gate: #262a30;
+        --gate-line: #6d7480;
+        --wire-hi: #ff8a4c;
+        --wire-lo: #6ea8ea;
+        --wire-off: #4a5059;
+        --ok: #69db7c;
+        --bad: #ff8787;
+        --accent: #e8e6e1;
+        --accent-ink: #15171a;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+        margin: 0 0 4px;
+    }
+
+    h2 {
+        font-size: 1rem;
+        margin: 0 0 8px;
+    }
+
+    p {
+        margin: 0 0 12px;
+        color: var(--muted);
+        max-width: 70ch;
+    }
+
+    code,
+    pre,
+    textarea,
+    td.mono {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 13px;
+    }
+
+    .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        align-items: center;
+        margin: 16px 0 12px;
+    }
+
+    button {
+        font: inherit;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        padding: 6px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    button[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+    }
+
+    label {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        color: var(--muted);
+    }
+
+    #status {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .board-wrap {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    canvas {
+        display: block;
+        width: 100%;
+    }
+
+    .panels {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px;
+        min-width: 0;
+    }
+
+    .scroll {
+        overflow-x: auto;
+        max-height: 320px;
+        overflow-y: auto;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13px;
+    }
+
+    th,
+    td {
+        text-align: left;
+        padding: 4px 8px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+    }
+
+    th {
+        color: var(--muted);
+        font-weight: 500;
+        position: sticky;
+        top: 0;
+        background: var(--surface);
+    }
+
+    .ok {
+        color: var(--ok);
+    }
+
+    .bad {
+        color: var(--bad);
+        font-weight: 600;
+    }
+
+    textarea {
+        width: 100%;
+        min-height: 280px;
+        background: var(--bg);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px;
+        resize: vertical;
+    }
+
+    #error {
+        color: var(--bad);
+        white-space: pre-wrap;
+        margin: 8px 0 0;
+        min-height: 1em;
+    }
+
+    .row {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+    }

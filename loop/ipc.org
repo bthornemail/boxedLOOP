@@ -1,0 +1,562 @@
+$ mknod [OPTIONS]   [MAJOR] [MINOR] ...
+
+#+name: yhwh-tty
+#+begin_src sh
+  mknod $TMPDIR/named-pipe p
+  ls -l $TMPDIR/named-pipe
+  cat $TMPDIR/named-pipe 
+  echo "aeiou" >  /tmp/named-pipe
+#+end_src
+
+#+RESULTS:
+
+#+name: yahweh-tty
+#+begin_src sh
+  $ ls -l /dev/full
+  $ echo "tecmint.com" > /dev/full
+$ sudo mknod /tmp/full-device c 1 7
+$ sudo chmod 666 /tmp/full-device 
+$ ls -l /tmp/full-device
+$ echo "tecmint" > /tmp/full-device
+
+  #  mknod $TMPDIR/named-pipe p
+    ls -l $TMPDIR/named-pipe
+    cat $TMPDIR/named-pipe 
+    echo "aeiou" >  /tmp/named-pipe
+#+end_src
+
+#+name: word-node
+#+begin_src sh
+  $ sudo mknod /tmp/dvd-rom b 11 0
+  $ ls -l /tmp/dvd-rom
+  $ sudo mount /tmp/dvd-rom /mnt/
+  $ ls -1 /mnt/
+  Data Processing Pipelines
+  Named pipes can be used to create data processing pipelines where data is passed between different stages of processing. For example −
+
+  Create a named pipe
+
+  mkfifo datapipeline
+  mkfifo Command in Linux17
+  Start a process that writes data to the named pipe
+
+  echo "Raw data" > datapipeline &
+  mkfifo Command in Linux18
+  Start a process that reads data from the named pipe, processes it, and writes it to another named pipe
+
+  cat < datapipeline | tr 'a-z' 'A-Z' > processeddata &
+  mkfifo Command in Linux19
+  Start a process that reads processed data from the second named pipe
+
+  
+#+end_src
+• /dev/fd/0 (/dev/stdin): Standard input (STDIN_FILENO), where a process reads incoming data.
+• /dev/fd/1 (/dev/stdout): Standard output (STDOUT_FILENO), where normal output goes.
+• /dev/fd/2 (/dev/stderr): Standard error (STDERR_FILENO), where error and diagnostic messages go.
+• /dev/fd/3 and higher: Extra descriptors opened by the program itself, inherited from a parent process, or created by shell redirections and pipes (for example, exec 3>out.txt creates /dev/fd/3 without needing root privileges, as several commenters note
+#+name: god-node
+#+begin_src sh
+  $ sudo mknod -m 444 /tmp/pipe-with-permissions p
+  $ ls -l /tmp/pipe-with-permissions
+  strace -e trace=openat,readlink ls -l /dev/fd/
+  
+#+end_src
+
+# wc [options] filenames
+The followings are the options and usage provided by the wc command.
+
+wc -l – Prints the number of lines in a file.
+wc -w – prints the number of words in a file.
+wc -c – Displays the count of bytes in a file.
+wc -m – prints the count of characters from a file.
+wc -L – prints only the length of the longest line in a file.
+
+#+name: memio-modal
+#+begin_example
+alpha
+beta
+gamma
+< ⠸⠸⡕⠫⠰⠱⠰⠲⠱⠳⠱⠱⠲⡅⠱⠶⠸⠱⠰⠰⠰⠰⠰⠰⠰⠰⠸⠸
+  { 10000168100000000
+     `9999[U]99999999
+         1681[L]01[F]36[R]98[B]63
+	     8888[D]88888888'
+	        10000168100000001 }
+		   88U+010213112E16810000000088 >
+
+		   mkfifo logpipe
+		   Create a named pipe −
+
+mkfifo logpipe
+mkfifo Command in Linux15
+Start a process that reads data from the named pipe and writes it to a log file
+
+cat < logpipe > logfile &
+Start multiple processes that write log data to the named pipe
+
+echo "Log entry 1" > logpipe
+echo "Log entry 2" > logpipe
+
+#+end_example
+
+
+#+name: yah-stdin
+#+begin_src bash :stdin alef-signal :results output
+  #!/usr/bin/env bash
+  set -euo pipefail
+
+  # The three numbers shown below are 12 (number of lines), 16 (number of words), and 112 (number of bytes) of the filee
+  wc devices.txt
+  wc -L devices.txt # lines
+  wc -l devices.txt # lines
+  wc -w devices.txt # a words
+  wc -c devices.txt # characters
+  wc -m devices.txt # bytes
+  grep devices
+  # dedicated logging process that reads from a FIFO file and writes to a log file.
+  mkfifo log_pipe
+  $ cat log_pipe >> log.txt &
+  $ echo "Log this message" > log_pipe
+
+#+end_src
+
+#+RESULTS: yah-stdin
+:   3072  15789 106095 devices.txt
+: 105 devices.txt
+: 3072 devices.txt
+: 15789 devices.txt
+: 106095 devices.txt
+: 106095 devices.txt
+
+
+#+name: yod-process
+#+begin_src sh :session yod :stdin alef-signal :results output
+  #!/usr/bin/env bash
+  set -euo pipefail
+
+  grep beta
+  head -c 32 /dev/urandom | base64
+  AqJ6Myns5yyJCe+CLo9c2QEWIL+mZNZGEKpoZaeTIQg=
+  ls -l /dev/fd/
+  mkfifo -m 666 my_fifo
+  mkfifo my_pipe
+  echo "hello" > my_pipe &   # blocks until a reader opens it
+  cat < my_pipe
+  rm my_pipe                  # clean up when done
+  
+  diff <(sort a.txt) <(sort b.txt)
+#+end_src
+• Process substitution (<(...) and >(...)): In shells like Bash and Zsh, <(cmd) runs cmd connected to a pipe and replaces the syntax on the command line with a path such as /dev/fd/63, as several commenters point out on Ask Ubuntu. For example, diff <(sort a.txt) <(sort b.txt) feeds two sorted outputs to diff as if they were two files.
+• Inspecting open descriptors: Running ls -l /dev/fd/ shows what descriptors ls itself has open (including the directory descriptor ls just opened to read /dev/fd/). Several commenters on Unix & Linux Stack Exchange suggest running strace -e trace=openat,readlink ls -l /dev/fd/ to watch those symlinks get opened and resolved in real time.
+
+
+#+name: yod-process
+#+begin_src sh :session yod :stdin alef-signal :results output
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    grep beta
+    head -c 32 /dev/urandom | base64
+    AqJ6Myns5yyJCe+CLo9c2QEWIL+mZNZGEKpoZaeTIQg=
+    Start a server that writes data to the named pipe
+
+  nc -l 12345 > mypipe &
+  mkfifo Command in Linux13
+  Start a client that reads data from the named pipe
+
+  nc localhost 12345 < mypipe
+  
+#+end_src
+
+#+begin_src sh
+Data Processing Pipelines
+Named pipes can be used to create data processing pipelines where data is passed between different stages of processing. For example −
+
+Create a named pipe
+
+mkfifo datapipeline
+mkfifo Command in Linux17
+Start a process that writes data to the named pipe
+
+echo "Raw data" > datapipeline &
+mkfifo Command in Linux18
+Start a process that reads data from the named pipe, processes it, and writes it to another named pipe
+
+cat < datapipeline | tr 'a-z' 'A-Z' > processeddata &
+mkfifo Command in Linux19
+Start a process that reads processed data from the second named pipe
+
+cat < processeddata
+#+end_src
+
+post
+echo "Hello from $(whoami)" | sudo tee /dev/pts/1 >/dev/null
+
+prompt
+# Read user input from /dev/tty (bypasses stdin redirection)
+read -p "Enter password: " < /dev/tty
+
+# Read user input from /dev/tty (bypasses stdin redirection)
+read -p "Enter password: " < /dev/tty
+
+List Active Pseudoterminals
+ls /dev/pts  # Output: 0  1  ptmx        
+8. Disable Terminal Echo (e.g., for passwords)
+stty -echo < /dev/tty  # Turn off echo
+read -p "Password: " password
+stty echo < /dev/tty   # Restore
+
+
+if tty -s; then
+echo "You are in a Terminal"
+else
+echo "You are not in a terminal"
+fi
+
+
+
+#+name: port_scan.sh
+#+begin_src sh
+#!/bin/bash
+host="10.143.90.106"
+read -p "Enter the starting port number: " start_port
+read -p "Enter the ending port number: " end_port
+for (( port=start_port; port<=end_port; port++ ))
+do
+ nc -zv "$host" "$port"
+done
+#+end_src
+
+#+name: port_scene.sh
+#+begin_src sh
+  #!/bin/bash
+  host="10.143.90.106"
+  read -p "Enter the starting port number: " start_port
+  read -p "Enter the ending port number: " end_port
+  for (( port=start_port; port<=end_port; port++ ))
+  do
+   nc -zv "$host" "$port"
+   printf "GET /nc.1 HTTPs/1.1\r\nHost: www.geeksforgeeks.org\r\n\r\n" | nc www.geeksforgeeks.org 80
+  done
+#+end_src
+
+#+name: stars-proxy
+#+begin_src sh
+  nc -u -v -w1 192.168.1.1 80
+  # This tests if port 80 is open on the remote host 192.168.1.1. Other applications involve checking UDP services, sending dummy payloads, broadcasting, building UDP tools, penetration testing, simple debugging, and quick proofs-of-concept.
+  nc -ul -q100 -p 8899
+#+end_src
+
+#+name: sun-proxy
+#+begin_src sh
+  echo "Hello World" | nc -u -w1 127.0.0.1 8899
+
+  Text Console (TTY) Keymaps
+
+#  • Check or list layouts: localectl status and localectl list-keymaps
+#  • Test for the current session: sudo loadkeys us (or another layout name/path)
+#  • Persist across reboots (systemd): sudo localectl set-keymap us (updates /etc/vconsole.conf, which uses us by default if unset)
+#+end_src
+
+The -u option tells Netcat to use UDP instead of the default TCP. The -w1 option closes the connection after 1 second to send just a single packet
+The key points are:
+
+Use the -u option to use UDP instead of TCP
+Omit the -p option to avoid binding to a port
+Use -w1 to close after sending just one packet
+This allows you to easily send a single UDP packet without having to bind to a port. The source port will be randomly assigned.
+
+
+#+name: earth-proxy
+#+begin_src sh
+    ifconfig | grep "inet"
+    ifconfig | grep "inet6"
+    nc -zv 10.143.90.106 1111
+  #  nc example.com 80
+  #  nc -l  -q100 -p 8899 192.168.0.1 8080
+#+end_src
+
+#+RESULTS: earth-proxy
+| inet |      127.0.0.1 | netmask |     255.0.0.0 |             |                |
+| inet | 100.119.146.40 | netmask | 255.255.255.0 | destination | 100.119.146.40 |
+
+#+name: moon-proxy
+#+begin_src man
+  nc -u -v -w1 192.168.1.1 80
+  # This tests if port 80 is open on the remote host 192.168.1.1. Other applications involve checking UDP services, sending dummy payloads, broadcasting, building UDP tools, penetration testing, simple debugging, and quick proofs-of-concept.
+
+  echo "Hello World" | nc -u -w1 127.0.0.1 8899
+#+end_src
+
+
+    ### This is a `.properties` [https://en.wikipedia.org/wiki/.properties] file
+  ### for termux app properties and is loaded with the `java.util.Properties.load()`
+  ### [https://developer.android.com/reference/java/util/Properties#load(java.io.Reader)]
+  ### call by the termux app and must be formatted as per its spec.
+  ### To make changes to a property value, uncomment the property line by removing
+  ### any hash `#` characters at the start of the line.
+  ### After making required changes, save the file and run `termux-reload-settings`
+  ### in the terminal for changes to take effect. Some properties require app
+  ### process to be restarted to be updated which can be done by force stopping
+  ### the app from Android app settings.
+  ### All information here can also be found on the
+  ### wiki: https://wiki.termux.com/wiki/Terminal_Settings
+
+  ###############
+  # General
+  ###############
+
+  ### Allow external applications to execute arbitrary commands within Termux.
+  ### This potentially could be a security issue, so option is disabled by
+  ### default. Uncomment to enable.
+  # allow-external-apps = true
+
+  ### Default working directory that will be used when launching the app.
+  # default-working-directory = /data/data/com.termux/files/home
+
+  ### Uncomment to disable toasts shown on terminal session change.
+  # disable-terminal-session-change-toast = true
+
+  ### Uncomment to not show soft keyboard on application start.
+  # hide-soft-keyboard-on-startup = true
+
+  ### Uncomment to let keyboard toggle button to enable or disable software
+  ### keyboard instead of showing/hiding it.
+  # soft-keyboard-toggle-behaviour = enable/disable
+
+  ### Adjust terminal scrollback buffer. Max is 50000. May have negative
+  ### impact on performance.
+  # terminal-transcript-rows = 2000
+
+  ### Uncomment to use volume keys for adjusting volume and not for the
+  ### extra keys functionality.
+  # volume-keys = volume
+
+  ###############
+  # Fullscreen mode
+  ###############
+
+  ### Uncomment to let Termux start in full screen mode.
+  # fullscreen = true
+
+  ### Uncomment to attempt workaround layout issues when running in
+  ### full screen mode.
+  # use-fullscreen-workaround = true
+
+  ###############
+  # Cursor
+  ###############
+
+  ### Cursor blink rate. Values 0, 100 - 2000.
+  # terminal-cursor-blink-rate = 0
+
+  ### Cursor style: block, bar, underline.
+  # terminal-cursor-style = block
+
+  ###############
+  # Extra keys
+  ###############
+
+  ### Settings for choosing which set of symbols to use for illustrating keys.
+  ### Choose between default, arrows-only, arrows-all, all and none
+  # extra-keys-style = default
+
+  ### Force capitalize all text in extra keys row button labels.
+  # extra-keys-text-all-caps = true
+
+  ### Default extra-key configuration
+  # extra-keys = [[ESC, TAB, CTRL, ALT, {key: '-', popup: '|'}, DOWN, UP]]
+
+  ### Two rows with more keys
+  # extra-keys = [['ESC','/','-','HOME','UP','END','PGUP'], \
+  #               ['TAB','CTRL','ALT','LEFT','DOWN','RIGHT','PGDN']]
+
+  ### Configuration with additional popup keys (swipe up from an extra key)
+  # extra-keys = [[ \
+  #   {key: ESC, popup: {macro: "CTRL f d", display: "tmux exit"}}, \
+  #   {key: CTRL, popup: {macro: "CTRL f BKSP", display: "tmux ←"}}, \
+  #   {key: ALT, popup: {macro: "CTRL f TAB", display: "tmux →"}}, \
+  #   {key: TAB, popup: {macro: "ALT a", display: A-a}}, \
+  #   {key: LEFT, popup: HOME}, \
+  #   {key: DOWN, popup: PGDN}, \
+  #   {key: UP, popup: PGUP}, \
+  #   {key: RIGHT, popup: END}, \
+  #   {macro: "ALT j", display: A-j, popup: {macro: "ALT g", display: A-g}}, \
+  #   {key: KEYBOARD, popup: {macro: "CTRL d", display: exit}} \
+  # ]]
+
+  ### Another configuration with advanced popup key usage designed for more
+  ### specific use-cases. In this case, it is designed for working with Vim-like
+  ### editors for faster navigation
+  #extra-keys = [ \
+  #  [ \
+  #    { key: ESC, popup: { macro: ":q\n", display: "QuickExit" } }, \
+  #    { key: '/', popup: '\\\\' }, \
+  #    { key: '-', popup: '_' }, \
+  #    { key: HOME, popup: { macro: "CTRL HOME", display: "Top" } }, \
+  #    { key: UP, popup: { macro: "CTRL UP", display: "UP" } }, \
+  #    { key: END, popup: { macro: "CTRL END", display: "End" } }, \
+  #    { key: ":", popup: ";" }, \
+  #    { key: "(", popup: "{" } \
+  #  ], \
+  #  [ \
+  #    { key: TAB, popup: { macro: ":wq\n", display: "Write And Exit" } }, \
+  #    { key: CTRL, popup: { macro: ":w\n", display: "Write" } }, \
+  #    ALT, \
+  #    { key: LEFT, popup: { macro: "CTRL LEFT", display: "Left" } }, \
+  #    { key: DOWN, popup: { macro: "CTRL DOWN", display: "Bottom" } }, \
+  #    { key: RIGHT, popup: { macro: "CTRL RIGHT", display: "Right" } }, \
+  #    { key: "#", popup: "$" }, \
+  #    { key: ")", popup: "}" } \
+  #  ] \
+  #]
+
+  ###############
+  # Colors/themes
+  ###############
+
+  ### Force black colors for drawer and dialogs
+  # use-black-ui = true
+
+  ###############
+  # HW keyboard shortcuts
+  ###############
+
+  ### Disable hardware keyboard shortcuts.
+  # disable-hardware-keyboard-shortcuts = true
+
+  ### Open a new terminal with ctrl + t (volume down + t)
+  # shortcut.create-session = ctrl + t
+
+  ### Go one session down with (for example) ctrl + 2
+  # shortcut.next-session = ctrl + 2
+
+  ### Go one session up with (for example) ctrl + 1
+  # shortcut.previous-session = ctrl + 1
+
+  ### Rename a session with (for example) ctrl + n
+  # shortcut.rename-session = ctrl + n
+
+  ###############
+  # Bell key
+  ###############
+
+  ### Vibrate device (default).
+  # bell-character = vibrate
+
+  ### Beep with a sound.
+  # bell-character = beep
+
+  ### Ignore bell character.
+  # bell-character = ignore
+
+  ###############
+  # Back key
+  ###############
+
+  ### Send the Escape key.
+  # back-key=escape
+
+  ### Hide keyboard or leave app (default).
+  # back-key=back
+
+  ###############
+  # Keyboard issue workarounds
+  ###############
+
+  ### Letters might not appear until enter is pressed on Samsung devices
+  # enforce-char-based-input = true
+
+  ### ctrl+space (for marking text in emacs) does not work on some devices
+  # ctrl-space-workaround = true
+
+  ###############
+  # Terminal Margin adjustments
+  ###############
+
+  ### Horizontal (left/right) Margin
+  # terminal-margin-horizontal=3
+
+  ### Vertical (top/bottom) Margin
+  # terminal-margin-vertical=0
+
+#+name: meridian-proxy
+#+begin_src sh :dir ~/.termux :file termux.properties
+    #!/bin/bash
+    compose=<(cat ../../usr/share/X11/locale/en_US.UTF-8/Compose)
+  export $XCOMPOSEFILE=$HOME/.XCompose
+    ~/.termux/termux.properties
+    mkdir -p ~/.termux
+    cat <<'EOF' > ~/.termux/termux.properties
+      extra-keys = [ \
+        ['ESC','/','-','HOME','UP','END','PGUP'], \
+        ['TAB','CTRL','ALT','LEFT','DOWN','RIGHT','PGDN'] \
+      ]
+      EOF
+  extra-keys = [[ \
+  		  {key: ESC, popup: {macro: "CTRL d", display: "tmux exit"}}, \
+  									      {key: CTRL, popup: {macro: "CTRL f BKSP", display: "tmux ←"}}, \
+  									        {key: ALT, popup: {macro: "CTRL f TAB", display: "tmux →"}}, \
+  										  {key: TAB, popup: {macro: "ALT a", display: "A-a"}}, \
+  										    {key: LEFT, popup: HOME}, \
+  										      {key: DOWN, popup: PGDN}, \
+  										        {key: UP, popup: PGUP}, \
+  											  {key: RIGHT, popup: END} \
+  											  ]]
+
+    termux-reload-settings
+    echo "Toggle the extra-keys bar on or off anytime with Volume Up + Q (or Volume Up + K), or by swiping from the left edge and long-pressing Keyboard"
+    
+#+end_src
+
+#+RESULTS: meridian-proxy
+
+#+RESULTS: moon-proxy
+
+Built-In Volume and Hardware Keyboard Shortcuts
+
+When you don't want the toolbar visible or are using a Bluetooth/USB keyboard, Termux maps shortcuts directly through volume keys and Ctrl + Alt:
+
+Action	Touch (Volume combo)	Hardware keyboard
+Ctrl modifier	Volume Down + key	Ctrl + key
+Esc / Tab	Volume Up + E / Volume Up + T	Esc / Tab
+Arrow keys	Volume Up + W / A / S / D	Arrow keys
+Page Up / Page Down	Volume Up + P / Volume Up + N	PgUp / PgDn
+Function keys (F1–F10)	Volume Up + 1–0	F1–F10
+New / rename session	—	Ctrl + Alt + C / Ctrl + Alt + R
+Next / previous session	—	Ctrl + Alt + Down (N) / Up (P)
+Paste / toggle soft keyboard	—	Ctrl + Alt + V / Ctrl + Alt + K
+
+For the full list of external keyboard bindings, see the Termux Hardware Keyboard wiki.
+Supported keys
+Each key "entry" can be either a string (such as '|', '/' or '=') or one of the values listed below. These values are defined in ExtraKeysView.java, and the list of values (not including possible synonyms) is:
+
+CTRL ("special key")
+ALT ("special key")
+FN ("special key")
+SHIFT ("special key")
+SCROLL
+SPACE
+ESC
+TAB
+HOME
+END
+PGUP
+PGDN
+INS
+DEL
+BKSP
+UP
+LEFT
+RIGHT
+DOWN
+ENTER
+BACKSLASH
+QUOTE
+APOSTROPHE
+F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12
+KEYBOARD (Hide the keyboard)
+DRAWER (Open app drawer)
+Each of the three "special keys" listed above should only be listed at most ONCE in the extra-keys definition i.e. do NOT have more than one CTRL key. Having more than one instance of any "special key" will result in a bug whereby those keys do not function correctly.
+
+A note about backslash: this character has special meaning and you shouldn't use it directly to define a key. Use 'BACKSLASH' instead, otherwise properly escape it - '\\\\'.
