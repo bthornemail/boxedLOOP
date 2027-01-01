@@ -1,0 +1,405 @@
+#+PROPERTY: header-args:R  :session *R*
+#+PROPERTY: header-args    :results silent
+#+PROPERTY: var  foo
+#+PROPERTY: var+ bar
+#+PROPERTY: CATEGORY ipc
+
+#+CONSTANTS: c=299792458. pi=3.14 eps=2.4e-6
+
+* Heading 
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-1*
+  :header-args:R:          :session *R*
+  :END:
+
+#+begin_src html :tangle text-tracks.html
+#+name: video-element
+  <video controls src="/shared-assets/videos/friday.mp4"></video>
+  <⠸⠸⡕⠫⠰⠱⠰⠲⠱⠳⠱⠱⠲⡅⠱⠶⠸⠱⠰⠰⠰⠰⠰⠰⠰⠰⠸⠸ id="88U+010213112E16810000000088">
+    { 10000168100000000
+    `9999[U]99999999
+    1681[L]01[F]36[R]98[B]63
+    8888[D]88888888`
+    10000168100000001 }
+  </⠸⠸⡕⠫⠰⠱⠰⠲⠱⠳⠱⠱⠲⡅⠱⠶⠸⠱⠰⠰⠰⠰⠰⠰⠰⠰⠸⠸>
+#+end_src
+
+#+BEGIN_SRC emacs-lisp -n -r
+  (save-excursion                 (ref:sc)
+     (goto-char (point-min))      (ref:jump)
+#+END_SRC
+In line [[(sc)]] we remember the current position. [[(jump)][Line (jump)]]
+jumps to point-min.
+
+
+#+NAME: factorial#
++BEGIN_SRC haskell :results silent :exports code :var n=0
+  fac 0 = 1
+  fac n = n * fac (n-1)
+#+END_SRC
+  
+** Minimal Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+
+$ mknod [OPTIONS]   [MAJOR] [MINOR] ...
+
+#+name: yhwh-tty
+#+begin_src sh :tangle  
+  mknod $TMPDIR/named-pipe p
+  ls -l $TMPDIR/named-pipe
+  cat $TMPDIR/named-pipe 
+  echo "aeiou" >  /tmp/named-pipe
+#+end_src
+
+#+RESULTS:
+
+#+name: yahweh-tty
+#+begin_src sh
+  $ ls -l /dev/full
+  $ echo "tecmint.com" > /dev/full
+$ sudo mknod /tmp/full-device c 1 7
+$ sudo chmod 666 /tmp/full-device 
+$ ls -l /tmp/full-device
+$ echo "tecmint" > /tmp/full-device
+
+  #  mknod $TMPDIR/named-pipe p
+    ls -l $TMPDIR/named-pipe
+    cat $TMPDIR/named-pipe 
+    echo "aeiou" >  /tmp/named-pipe
+#+end_src
+  
+** Low Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+
+#+name: word-node
+#+begin_src sh
+  $ sudo mknod /tmp/dvd-rom b 11 0
+  $ ls -l /tmp/dvd-rom
+  $ sudo mount /tmp/dvd-rom /mnt/
+  $ ls -1 /mnt/
+  Data Processing Pipelines
+  Named pipes can be used to create data processing pipelines where data is passed between different stages of processing. For example −
+
+  Create a named pipe
+
+  mkfifo datapipeline
+  mkfifo Command in Linux17
+  Start a process that writes data to the named pipe
+
+  echo "Raw data" > datapipeline &
+  mkfifo Command in Linux18
+  Start a process that reads data from the named pipe, processes it, and writes it to another named pipe
+
+  cat < datapipeline | tr 'a-z' 'A-Z' > processeddata &
+  mkfifo Command in Linux19
+  Start a process that reads processed data from the second named pipe
+
+  
+#+end_src
+• /dev/fd/0 (/dev/stdin): Standard input (STDIN_FILENO), where a process reads incoming data.
+• /dev/fd/1 (/dev/stdout): Standard output (STDOUT_FILENO), where normal output goes.
+• /dev/fd/2 (/dev/stderr): Standard error (STDERR_FILENO), where error and diagnostic messages go.
+• /dev/fd/3 and higher: Extra descriptors opened by the program itself, inherited from a parent process, or created by shell redirections and pipes (for example, exec 3>out.txt creates /dev/fd/3 without needing root privileges, as several commenters note
+#+name: god-node
+#+begin_src sh
+  $ sudo mknod -m 444 /tmp/pipe-with-permissions p
+  $ ls -l /tmp/pipe-with-permissions
+  strace -e trace=openat,readlink ls -l /dev/fd/
+  
+#+end_src
+
+** Default Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+# wc [options] filenames
+The followings are the options and usage provided by the wc command.
+
+wc -l – Prints the number of lines in a file.
+wc -w – prints the number of words in a file.
+wc -c – Displays the count of bytes in a file.
+wc -m – prints the count of characters from a file.
+wc -L – prints only the length of the longest line in a file.
+
+#+name: memio-modal
+#+begin_example
+
+mkfifo logpipe
+# Create a named pipe −
+
+mkfifo logpipe
+# mkfifo Command in Linux15
+# Start a process that reads data from the named pipe and writes it to a log file
+
+cat < logpipe > logfile &
+# Start multiple processes that write log data to the named pipe
+
+echo "Log entry 1" > logpipe
+echo "Log entry 2" > logpipe
+
+#+end_example
+
+** High Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+#+name: yah-stdin
+#+begin_src bash :stdin alef-signal :results output
+  #!/usr/bin/env bash
+  set -euo pipefail
+
+  # The three numbers shown below are 12 (number of lines), 16 (number of words), and 112 (number of bytes) of the filee
+  wc devices.txt
+  wc -L devices.txt # lines
+  wc -l devices.txt # lines
+  wc -w devices.txt # a words
+  wc -c devices.txt # characters
+  wc -m devices.txt # bytes
+  grep devices
+  # dedicated logging process that reads from a FIFO file and writes to a log file.
+  mkfifo log_pipe
+  $ cat log_pipe >> log.txt &
+  $ echo "Log this message" > log_pipe
+
+#+end_src
+
+#+RESULTS: yah-stdin
+:   3072  15789 106095 devices.txt
+: 105 devices.txt
+: 3072 devices.txt
+: 15789 devices.txt
+: 106095 devices.txt
+: 106095 devices.txt
+
+
+#+name: yod-process
+#+begin_src sh :session yod :stdin alef-signal :results output
+  #!/usr/bin/env bash
+  set -euo pipefail
+
+  grep beta
+  head -c 32 /dev/urandom | base64
+  AqJ6Myns5yyJCe+CLo9c2QEWIL+mZNZGEKpoZaeTIQg=
+  ls -l /dev/fd/
+  mkfifo -m 666 my_fifo
+  mkfifo my_pipe
+  echo "hello" > my_pipe &   # blocks until a reader opens it
+  cat < my_pipe
+  rm my_pipe                  # clean up when done
+  
+  diff <(sort a.txt) <(sort b.txt)
+#+end_src
+• Process substitution (<(...) and >(...)): In shells like Bash and Zsh, <(cmd) runs cmd connected to a pipe and replaces the syntax on the command line with a path such as /dev/fd/63, as several commenters point out on Ask Ubuntu. For example, diff <(sort a.txt) <(sort b.txt) feeds two sorted outputs to diff as if they were two files.
+• Inspecting open descriptors: Running ls -l /dev/fd/ shows what descriptors ls itself has open (including the directory descriptor ls just opened to read /dev/fd/). Several commenters on Unix & Linux Stack Exchange suggest running strace -e trace=openat,readlink ls -l /dev/fd/ to watch those symlinks get opened and resolved in real time.
+
+#+name: yod-process
+#+begin_src sh :session yod :stdin alef-signal :results output
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    grep beta
+    head -c 32 /dev/urandom | base64
+    AqJ6Myns5yyJCe+CLo9c2QEWIL+mZNZGEKpoZaeTIQg=
+    Start a server that writes data to the named pipe
+
+  nc -l 12345 > mypipe &
+  mkfifo Command in Linux13
+  Start a client that reads data from the named pipe
+
+  nc localhost 12345 < mypipe
+  
+#+end_src
+
+#+begin_src sh
+Data Processing Pipelines
+Named pipes can be used to create data processing pipelines where data is passed between different stages of processing. For example −
+
+Create a named pipe
+
+mkfifo datapipeline
+mkfifo Command in Linux17
+Start a process that writes data to the named pipe
+
+echo "Raw data" > datapipeline &
+mkfifo Command in Linux18
+Start a process that reads data from the named pipe, processes it, and writes it to another named pipe
+
+cat < datapipeline | tr 'a-z' 'A-Z' > processeddata &
+mkfifo Command in Linux19
+Start a process that reads processed data from the second named pipe
+
+cat < processeddata
+#+end_src
+
+post
+echo "Hello from $(whoami)" | sudo tee /dev/pts/1 >/dev/null
+
+prompt
+# Read user input from /dev/tty (bypasses stdin redirection)
+read -p "Enter password: " < /dev/tty
+
+# Read user input from /dev/tty (bypasses stdin redirection)
+read -p "Enter password: " < /dev/tty
+
+List Active Pseudoterminals
+ls /dev/pts  # Output: 0  1  ptmx        
+1. Disable Terminal Echo (e.g., for passwords)
+stty -echo < /dev/tty  # Turn off echo
+read -p "Password: " password
+stty echo < /dev/tty   # Restore
+
+if tty -s; then
+echo "You are in a Terminal"
+else
+echo "You are not in a terminal"
+fi
+** Maximal Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+#+name: port_scan.sh
+#+begin_src sh
+#!/bin/bash
+host="10.143.90.106"
+read -p "Enter the starting port number: " start_port
+read -p "Enter the ending port number: " end_port
+for (( port=start_port; port<=end_port; port++ ))
+do
+ nc -zv "$host" "$port"
+done
+#+end_src
+
+#+name: port_scene.sh
+#+begin_src sh
+  #!/bin/bash
+  host="10.143.90.106"
+  read -p "Enter the starting port number: " start_port
+  read -p "Enter the ending port number: " end_port
+  for (( port=start_port; port<=end_port; port++ ))
+  do
+   nc -zv "$host" "$port"
+   printf "GET /nc.1 HTTPs/1.1\r\nHost: www.geeksforgeeks.org\r\n\r\n" | nc www.geeksforgeeks.org 80
+  done
+#+end_src
+
+
+** Outer Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+#+name: stars-proxy
+#+begin_src sh
+  nc -u -v -w1 192.168.1.1 80
+  # This tests if port 80 is open on the remote host 192.168.1.1. Other applications involve checking UDP services, sending dummy payloads, broadcasting, building UDP tools, penetration testing, simple debugging, and quick proofs-of-concept.
+  nc -ul -q100 -p 8899
+#+end_src
+
+#+name: sun-proxy
+#+begin_src sh
+  echo "Hello World" | nc -u -w1 127.0.0.1 8899
+
+  Text Console (TTY) Keymaps
+
+#  • Check or list layouts: localectl status and localectl list-keymaps
+#  • Test for the current session: sudo loadkeys us (or another layout name/path)
+#  • Persist across reboots (systemd): sudo localectl set-keymap us (updates /etc/vconsole.conf, which uses us by default if unset)
+#+end_src
+
+The -u option tells Netcat to use UDP instead of the default TCP. The -w1 option closes the connection after 1 second to send just a single packet
+The key points are:
+
+Use the -u option to use UDP instead of TCP
+Omit the -p option to avoid binding to a port
+Use -w1 to close after sending just one packet
+This allows you to easily send a single UDP packet without having to bind to a port. The source port will be randomly assigned.
+
+#+name: earth-proxy
+#+begin_src sh
+    ifconfig | grep "inet"
+    ifconfig | grep "inet6"
+    nc -zv 10.143.90.106 1111
+  #  nc example.com 80
+  #  nc -l  -q100 -p 8899 192.168.0.1 8080
+#+end_src
+
+#+RESULTS: earth-proxy
+| inet |      127.0.0.1 | netmask |     255.0.0.0 |             |                |
+| inet | 100.119.146.40 | netmask | 255.255.255.0 | destination | 100.119.146.40 |
+
+#+name: moon-proxy
+#+begin_src man
+  nc -u -v -w1 192.168.1.1 80
+  # This tests if port 80 is open on the remote host 192.168.1.1. Other applications involve checking UDP services, sending dummy payloads, broadcasting, building UDP tools, penetration testing, simple debugging, and quick proofs-of-concept.
+
+  echo "Hello World" | nc -u -w1 127.0.0.1 8899
+#+end_src
+
+** Inner Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+#+name: meridian-proxy
+#+begin_src sh :dir ~/.termux :file termux.properties
+    #!/bin/bash
+    compose=<(cat ../../usr/share/X11/locale/en_US.UTF-8/Compose)
+  export $XCOMPOSEFILE=$HOME/.XCompose
+    ~/.termux/termux.properties
+    mkdir -p ~/.termux
+    cat <<'EOF' > ~/.termux/termux.properties
+  extra-keys = [ \
+   [ \
+     { key: ESC, popup: { macro: ":q\n", display: "QuickExit" } }, \
+     { key: '/', popup: '\\\\' }, \
+     { key: '-', popup: '_' }, \
+     { key: HOME, popup: { macro: "CTRL HOME", display: "Top" } }, \
+     { key: UP, popup: { macro: "CTRL UP", display: "UP" } }, \
+     { key: END, popup: { macro: "CTRL END", display: "End" } }, \
+     { key: ":", popup: ";" }, \
+     { key: "(", popup: "{" } \
+   ], \
+   [ \
+     { key: TAB, popup: { macro: ":wq\n", display: "Write And Exit" } }, \
+     { key: CTRL, popup: {macro: "CTRL f BKSP", display: "tmux ←"} }, \
+     { key: ALT, popup: {macro: "CTRL f TAB", display: "tmux →"}}, \
+     { key: LEFT, popup: { macro: "CTRL LEFT", display: "Left" } }, \
+     { key: DOWN, popup: { macro: "CTRL DOWN", display: "Bottom" } }, \
+     { key: RIGHT, popup: { macro: "CTRL RIGHT", display: "Right" } }, \
+     { key: "#", popup: "$" }, \
+     { key: ")", popup: "}" } \
+   ] \
+  ]
+      EOF
+
+    termux-reload-settings
+    echo "Toggle the extra-keys bar on or off anytime with Volume Up + Q (or Volume Up + K), or by swiping from the left edge and long-pressing Keyboard"
+#+end_src
+
+** Lower Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+
+** Seed Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+** Root Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+** Tree Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+** Branch Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:
+** Leaf Configuration
+  :PROPERTIES:
+  :header-args:clojure:    :session *clojure-2*
+  :END:

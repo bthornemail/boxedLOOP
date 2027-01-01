@@ -1,26 +1,34 @@
-The ziggurat of Ziguaroth is built upond the foundations of natural language language inheritance of historical biblical traditions.
+#+PROPERTY: header-args:R  :session *R*
+#+PROPERTY: header-args    :results silent
+HeadeThe ziggurat of Ziguaroth is built upond the foundations of natural language language inheritance of historical biblical traditions.
 
 Set inside of a celstial sphere orbital ring, we annotate the a file descriptor with this syntax and structrucal byte form
-
+* sample header
+  :PROPERTIE:
+  :header-args:    :var utf8-header="⠸⠸⡕⠫⠰⠱⠰⠲⠱⠳⠱⠱⠲⡅⠱⠶⠸⠱⠰⠰⠰⠰⠰⠰⠰⠰⠸⠸"
+  :header-args:    :var ascii-header="[U][L][F][R][B][D]"
+  :END:
 #+name: dali-cross-ascii
-#+begin_src shell :var Y="AEIOU"
-  meridian=$(cat <<-'EOF' > meridian.img
-    ⠸⠸⡕⠫⠰⠱⠰⠲⠱⠳⠱⠱⠲⡅⠱⠶⠸⠱⠰⠰⠰⠰⠰⠰⠰⠰⠸⠸
-    10000168100000000
-     9999[U]99999999
-     1681[L]01[F]36[R]98[B]63
-     8888[D]88888888
-    10000168100000001
-    88U+010213112E16810000000088
-  EOF
-          )
-  cat meridian.img
+
+   [U]
+[L][F][R][B]
+   [D]
+
+#+header: :dir ./org :file ping.sh  
+#+header: :var int=./org/template.org:null
+#+header: :var square=./org/template.org:unit-square
+#+header: :var cube=./org/template.org:unit-cube
+#+header: :var volume=./org/template.org:unit-volume
+#+header: :var space=./org/template.org:unit-space
+#+begin_src shell 
+  #!/bin/sh
+  echo "⠸⠸⡕⠫⠰⠱⠰⠲⠱⠳⠱⠱⠲⡅⠱⠶⠸⠱⠰⠰⠰⠰⠰⠰⠰⠰⠸⠸ $int"
+  echo "$square * $int"
 #+end_src
 
-#+begin_src shell
-  #!/bin/sh
-  ⠸⠸⡕⠫⠰⠱⠰⠲⠱⠳⠱⠱⠲⡅⠱⠶⠸⠱⠰⠰⠰⠰⠰⠰⠰⠰⠸⠸
-#+end_src
+#+RESULTS:
+| ⠸⠸⡕⠫⠰⠱⠰⠲⠱⠳⠱⠱⠲⡅⠱⠶⠸⠱⠰⠰⠰⠰⠰⠰⠰⠰⠸⠸ | 100000000 |           |
+|                           16 |         * | 100000000 |
 
 #+begin_src shell :var Y="AEIOU"
   #!/bin/sh

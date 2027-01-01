@@ -205,7 +205,6 @@ NASA built a 10000-processor Linux computer (it is actually a 10,240-processor) 
 #+name: zero-sphere
 #+RESULTS: void
 : 25600000000
-
 #+RESULTS: constant
 : 1000000000
 #+RESULTS: eve
@@ -329,6 +328,55 @@ NASA built a 10000-processor Linux computer (it is actually a 10,240-processor) 
 #+begin_src shell
   
 #+end_src
+#+NAME: constant
+#+BEGIN_SRC emacs-lisp :var input=10 base=10
+  (* base
+     (* input input)
+     (* input input)
+     (* input input)
+     (* input input))
+#+END_SRC
+
+#+header: :var int=null
+#+header: :var square=unit-square
+#+header: :var cube=unit-cube
+#+header: :var volume=unit-volume
+#+header: :var space=unit-space
+#+NAME: radix
+#+BEGIN_SRC emacs-lisp :var input=10 base=10
+;;  (* base input) ;; 100
+;;  (* base int) ;; 1000000000
+;;  (* square int) ;; 1600000000
+;;  (* cube  int) ;; 8100000000
+;;  (* volume int) ;; 409600000000
+;;  (* space int) ;; 1677721600000000
+#+END_SRC
+
+
+
+#+header: :var int=null
+#+header: :var square=unit-square
+#+header: :var cube=unit-cube
+#+header: :var volume=unit-volume
+#+header: :var space=unit-space
+#+NAME: mixed-radix
+#+BEGIN_SRC emacs-lisp :var input=41 base=8
+  ;; (% input (* base int)) ;; 100:100
+  ;; (/ (* base int) input) ;; 100:100
+  ;; (% (* base int) (* base input)) ;; 1000000000::16384
+  ;; (/ (* int base) (* base input)) ;; 167772160:10000000000
+  ;; (/ (* square base int) input) ;; 1600000000:16000000000
+  ;; (/ (* cube base int) input) ;; 8100000000:81000000000
+  ;; (/ (* volume base int) input) ;; 409600000000:409600000000
+  ;; (/ (* space base int) input) ;; 1677721600000000:16777216000000000
+  ;; (/ (* square cube volume space int) (* base input)) ;; 167772160:10000000000
+  (/ (* square cube volume space) (* int base input)) ;; 167772160:10000000000
+
+#+END_SRC
+#+RESULTS: mixed-radix
+: 2715
+
+
 * Geometry
 #+name: make_mark
 #+begin_src bash :session *point* :results output
@@ -463,7 +511,7 @@ $ ./test.sh
 Then try it again, with $X as the name of an existing file, such as /etc/hosts.
 
 
-  #+name test-word
+#+name test-word
 #+begin_src shell :var X="template.org"
   #!/bin/sh
   echo $X | grep "[^0-9]" > /dev/null 2>&1
