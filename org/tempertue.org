@@ -1,0 +1,113 @@
+#+name: Greek alphabet
+Αα	Alpha	Νν	Nu
+Ββ	Beta	Ξξ	Xi
+Γγ	Gamma	Οο	Omicron
+Δδ	Delta	Ππ	Pi
+Εε	Epsilon	Ρρ	Rho
+Ζζ	Zeta	Σσς	Sigma
+Ηη	Eta	Ττ	Tau
+Θθ	Theta	Υυ	Upsilon
+Ιι	Iota	Φφ	Phi
+Κκ	Kappa	Χχ	Chi
+Λλ	Lambda	Ψψ	Psi
+Μμ	Mu	Ωω	Omega
+Archaic letters
+Ϝ	Digamma	Ϙ	Koppa
+Ϻ	San	Ͳ	Sampi
+Diacritics and other symbols
+Diacritics
+άὰᾶἀἁᾱᾰϊᾳσ̌
+Ligatures
+ϗϛ
+Numerals (Attic)
+ϛ (6)ϟ (90)ϡ (900)
+
+90 / 6 = 15
+
+15°C = 59°F
+Celsius = 15° Degrees
+Fahrenheit = 59° Degrees 
+
+print("degree:", hex(ord("°")), ord("°"))
+print("degC:", hex(ord("℃")), ord("℃"))
+print("degF:", hex(ord("℉")), ord("℉"))
+print("15°C:", [f"U+{ord(c):04X}" for c in "15°C"])
+print("59°F:", [f"U+{ord(c):04X}" for c in "59°F"])
+
+′ ″ ‴ ⁗
+Prime
+In Unicode	
+U+2032 ′ PRIME
+U+2033 ″ DOUBLE PRIME
+U+2034 ‴ TRIPLE PRIME
+U+2057 ⁗ QUADRUPLE PRIME
+Different from
+Different from	
+U+0027 ' APOSTROPHE
+U+0022 " QUOTATION MARK
+U+02BB ʻ MODIFIER LETTER TURNED COMMA (ʻOkina)
+Computer encodings
+Unicode and HTML representations of the prime and related symbols are as follows.
+
+U+2032 ′ PRIME (&prime;) (lower case p)
+U+2033 ″ DOUBLE PRIME (&Prime;) (upper case P)
+U+2034 ‴ TRIPLE PRIME (&tprime;)
+U+2035 ‵ REVERSED PRIME (&backprime;, &bprime;)
+U+2036 ‶ REVERSED DOUBLE PRIME
+U+2037 ‷ REVERSED TRIPLE PRIME
+U+2057 ⁗ QUADRUPLE PRIME (&qprime;)
+U+02B9 ʹ MODIFIER LETTER PRIME
+U+02BA ʺ MODIFIER LETTER DOUBLE PRIME
+The "modifier letter prime" and "modifier letter double prime" characters are treated in Unicode as letters rather than as punctuation marks.[14] They are intended for linguistic purposes, such as the indication of forms of stress; to transliterate mjagkij znak (Cyrillic soft sign: palatalization) or tverdyj znak (Cyrillic hard sign: no palatalization) or the Hebrew geresh.[15]
+
+In a context when the character set used does not include the prime or double prime character (e.g., in an online discussion context where only ASCII or ISO 8859-1 [ISO Latin 1] is expected), they are often respectively approximated by ASCII apostrophe (U+0027 ' APOSTROPHE) or quotation mark (U+0022 " QUOTATION MARK).
+• Linux / ChromeOS: Press Ctrl + Shift + U, type 00b0, and press Enter or Space.
+• iPhone / iPad / Android: Press and hold the 0 key on the number keyboard, then slide to °.
+• Unicode: U+00B0
+• HTML: &deg; or &#176; or &#x00B0;
+
+In Unicode, the degree sign ° is U+00B0, while the combined unit symbols are U+2103 (℃) for Degree Celsius and U+2109 (℉) for Degree Fahrenheit. [1] (https://en.wikipedia.org/wiki/Degree_symbol)
+
+Symbol Codes
+
+
+Symbol	Name	Unicode	HTML Entity
+°	Degree Sign	U+00B0	&deg; / &#176;
+℃	Degree Celsius	U+2103	&#8451; / &#x2103;
+℉	Degree Fahrenheit	U+2109	&#8457; / &#x2109;
+
+
+Full Strings in Unicode
+
+Unicode recommends using the standard degree sign (U+00B0) plus a normal letter (C or F) for everyday text, because ℃ and ℉ are single compatibility characters: [1] (https://www.i2symbol.com/symbols/degree)
+• Standard form (15°C and 59°F):
+	• 15°C → U+0031 U+0035 U+00B0 U+0043 (or with a space before °C per SI style)
+	• 59°F → U+0035 U+0039 U+00B0 U+0046 [1] (https://en.wikipedia.org/wiki/Degree_symbol)
+• Single-character unit form (15℃ and 59℉):
+	• 15℃ → U+0031 U+0035 U+2103
+	• 59℉ → U+0035 U+0039 U+2109
+• Exact string with ° only (Celsius = 15° Degrees Fahrenheit = 59° Degrees): replace each ° with \u00B0 (for example in JavaScript, Python, or JSON: "Celsius = 15\u00B0 Degrees Fahrenheit = 59\u00B0 Degrees").
+If you need these formatted for a specific programming language (Python, JavaScript, HTML, CSS) or keyboard shortcut (Windows, macOS, Linux), tell me which one and I can write the exact snippet.
+Show Code
+The prime symbol ′ is commonly used to represent feet (ft), and the double prime ″ is used to represent inches (in).[2] The triple prime ‴, as used in watchmaking, represents a ligne (1⁄12 of a "French" inch, or pouce, about 2.26 millimetres or 0.089 inches).[3]
+
+Primes are also used for angles. The prime symbol ′ is used for arcminutes (1⁄60 of a degree), and the double prime ″ for arcseconds (1⁄60 of an arcminute).[4] As an angular measurement, 3° 5′ 30″ means 3 degrees, 5 arcminutes and 30 arcseconds. In historical astronomical works, the triple prime was used to denote "thirds" (1⁄60 of an arcsecond)[5][6] and a quadruple prime ⁗ "fourths" (1⁄60 of a third of arc),[a] but modern usage has replaced this with decimal fractions of an arcsecond.
+
+Primes are sometimes used to indicate minutes, and double primes to indicate seconds of time, as in the John Cage composition 4′33″ (spoken as "four thirty-three"), a composition that lasts exactly 4 minutes 33 seconds. This notation only applies to duration, and is seldom used for durations longer than 60 minutes.[8][better source needed ]
+
+Use in mathematics, statistics, and science
+In mathematics, the prime is generally used to generate more variable names for similar things without resorting to subscripts, with x′ generally meaning something related to (or derived from) x. For example, if a point is represented by the Cartesian coordinates (x, y), then that point rotated, translated or reflected might be represented as (x′, y′).
+
+Usually, the meaning of x′ is defined when it is first used, but sometimes, its meaning is assumed to be understood:
+
+A derivative or differentiated function: in Lagrange's notation, f′(x) and f″(x) are the first and second derivatives of the function f(x) with respect to x. The pattern may be continued, such as in f ‴(x) and f ⁗(x), with each additional prime denoting the next higher derivative. Similarly, if y = f(x), then y′ and y″ denote the first and second derivatives of y with respect to x. Other notations for derivatives also exist (see Notation for differentiation).
+Set complement: A′ is the complement of the set A (other notations also exist).[9]
+The negation of an event in probability theory: Pr(A′) = 1 − Pr(A) (other notations also exist).
+The result of a transformation: Tx = x′
+The transpose of a matrix (other notations also exist)
+The dual of a vector space
+The prime is said to "decorate" the letter to which it applies. The same convention is adopted in functional programming, particularly in Haskell.
+
+In geometry, geography and astronomy, prime and double prime are used as abbreviations for minute and second of arc (and thus latitude, longitude, elevation and right ascension).
+
+In physics, the prime is used to denote variables after an event. For example, vA′ may indicate the velocity of object A after an event. It is also commonly used in relativity: the event at (x, y, z, t) in frame S, has coordinates (x′, y′, z′, t′) in frame S

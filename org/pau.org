@@ -1,0 +1,11 @@
+.π...Π...τ...Τ.
+2e | cf 80 | 2e 2e 2e | ce a0 | 2e 2e 2e | cf 84 | 2e 2e 2e | ce a4 | 2e
+UπLΠFRτBΤD
+
+Letter	Case	Symbol	Unicode	HTML	LaTeX
+Rho	Lower	ρ	U+03C1	&rho;	\rho
+Rho	Upper	Ρ	U+03A1	&Rho;	\Rho
+Pi	Lower	π	U+03C0	&pi;	\pi
+Pi	Upper	Π	U+03A0	&Pi;	\Pi
+Tau	Lower	τ	U+03C4	&tau;	\tau
+Tau	Upper	Τ	U+03A4	&Tau;	\Tau

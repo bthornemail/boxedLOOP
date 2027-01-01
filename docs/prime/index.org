@@ -1,4 +1,50 @@
+The Greek characters rho (ρ / Ρ), pi (π / Π), and tau (τ / Τ) can be copied directly below or inserted using their Unicode, HTML, or LaTeX codes. [1] (https://www.w3schools.com/charsets/ref_utf_greek.asp), [2] (https://freshrimpsushi.github.io/en/posts/3145/), [3] (https://www.rapidtables.com/math/symbols/greek_alphabet.html)
 
+Letter	Case	Symbol	Unicode	HTML	LaTeX
+Rho	Lower	ρ	U+03C1	&rho;	\rho
+Rho	Upper	Ρ	U+03A1	&Rho;	\Rho
+Pi	Lower	π	U+03C0	&pi;	\pi
+Pi	Upper	Π	U+03A0	&Pi;	\Pi
+Tau	Lower	τ	U+03C4	&tau;	\tau
+Tau	Upper	Τ	U+03A4	&Tau;	\Tau
+
+
+Common uses and variants
+
+• Rho (ρ, variant ϱ / U+03F1): Represents density, electrical resistivity, and correlation coefficients (such as Spearman's rho). Note that lowercase ρ is the Greek r sound, even though it looks similar to a Latin p.
+• Pi (π, variant ϖ / U+03D6): Lowercase π is the ratio of a circle's circumference to its diameter (≈ 3.1416); uppercase Π marks the product of a sequence.
+• Tau (τ): Lowercase τ stands for torque, time constants, and the circle constant 2π (≈ 6.2832), the ratio of circumference to radius. [1] (https://www.mathnasium.com/blog/tau-constant-better-pi), [2] (https://en.wikipedia.org/wiki/Tau_(mathematics)), [3] (https://www.youtube.com/watch?v=36rzS4ZI9TQ), [4] (https://web.mit.edu/jmorzins/www/greek-alphabet.html), [5] (https://en.wikipedia.org/wiki/Rho), [6] (https://www.youtube.com/shorts/L4FHFPxAjx4), [7] (https://www.rapidtables.com/math/symbols/greek_alphabet.html)
+For the rest of the Greek block, see the W3Schools HTML Unicode Greek chart. [1] (https://www.w3schools.com/charsets/ref_utf_greek.asp)
+Note: This answers for the Greek letter rho rather than the typed word "rode." If you meant a cartoon character riding a wheel for Tau Day, Engaging Math Circles featured a yellow character named Ara riding a unicycle-like wheel in a Tau Day video. [1] (https://www.facebook.com/engagingmathcircles/videos/tau-day/787924513405297/)
+If you need to type these in a specific app, tell me your platform or editor (Windows, Mac, Word, Google Docs, Python) and I can give you the exact shortcut.
+The symbol for density is the lowercase Greek letter ρ (rho), defined as mass per unit volume (\(\rho = \frac{m}{V}\)). [1] (https://en.wikipedia.org/wiki/Rho), [2] (https://en.wikipedia.org/wiki/Density), [3] (https://www.mathwords.com/r/rho.htm)
+ρ
+Copy
+Copied
+ϱ
+Copy
+Copied
+Ρ
+Copy
+Copied
+
+Quick Reference
+
+• Formula: \(\rho = \frac{m}{V}\) (m = mass, V = volume)
+• Common units: kg/m³ (SI) or g/cm³ (cgs)
+• Unicode & markup: U+03C1 (&rho;, LaTeX \rho); variant glyph ϱ is U+03F1 (&varrho;)
+• Typing in Word: Type \rho inside the equation editor (Alt + =) and press Space
+• Also used for: Charge density, density matrices in quantum mechanics, and radial coordinates in math [1] (https://www.reddit.com/r/QuantumPhysics/comments/18x6pcm/what_is_this_symbol/), [2] (https://courses.lumenlearning.com/suny-physics/chapter/11-2-density/), [3] (https://wumbo.net/symbols/rho/), [4] (https://www.youtube.com/watch?v=tpnd_PSlKb0&t=59), [5] (https://en.wikipedia.org/wiki/Density), [6] (https://en.wikipedia.org/wiki/Rho), [7] (https://www.mathwords.com/r/rho.htm)
+Need an SVG or extra formatting details? Check out the Rho Symbol page on Wumbo. [1] (https://wumbo.net/symbols/rho/)
+If you're working on a specific calculation or document, let me know:
+• Target platform or software (LaTeX, Word, HTML, CSS) for exact insert shortcuts
+• Context (mass density, charge density, unit conversions) if you want help setting up an equation
+The characters ρ and ϱ are also conventionally used outside the Greek alphabetical context in science and mathematics.
+
+In the physical sciences to represent:
+Densities: mass density, air density or charge density (ρ)[1][2]
+Resistivity (ρ)[3][4]
+Rho meson (ρ+, ρ−, ρ0)
 
 * Claim
 primes are exponential maginitudes
@@ -236,3 +282,93 @@ for p in "$min" "$low" "$optimal" "$high" "$max"; do
 done
 
 #+end_src
+Explanation
+This is yet another of Randall's compromise comics. A few mathematicians argue as to whether to use pi, which is the ratio between a circle's circumference and its diameter, or tau, which is the ratio between a circle's circumference and its radius.
+
+Some consider pi to be the wrong convention and are in favor of using tau as the circle constant; see the Tau Manifesto, which was inspired by the article "Pi is wrong!" by mathematician Robert Palais and publicized by Vi Hart (video was made private though still available on Vimeo). Others consider proponents of tau to be foolish and remain loyal to pi (see the Pi Manifesto). Of course, regardless of which convention is used, the change is merely in notation — the underlying mathematics remains unaltered. Still, the choice of pi vs. tau can affect the clarity of equations, analogies between different equations, and how easy various subjects are to teach.
+
+Most people know π (pi) by the approximation 3.14, but do not know τ (tau) which, by definition, is twice as large as pi. Randall is suggesting using "pau", which is a portmanteau of "pi" and "tau", as a number situated, appropriately enough, halfway between pi and tau, i.e. 1.5 pi or 0.75 tau. But of course his number would be inconvenient, as this value does not naturally turn up when working with circles or other mathematical constructs, so there are no commonly used formulas that would use pau (4.7123889803 8468985769 3965074919 2543262957 5409906265 8731462416 8884617246 0942931349 7942052238 0131756019).
+
+The title text claims that pau can be approximated by e+2, as both values are roughly 4.71 — a similarity that holds little since it requires another irrational constant, e (although knowing the value of pau is somewhat more helpful in remembering e to 2 digits.)[citation needed] It also attributes the nickname "Devil's Ratio" to pau, due to the sequence 666 supposedly appearing four times in the first 200 digits of pau when expressed in the octal base. However, this is not the case, and was likely due to an error in the computer system used by WolframAlpha; for more details see below.
+
+The 200 digits of pau in base 8 are: 4.5545743763 1441644323 6234514475 0501224254 7157301565 0314763354 5270030431 6771261165 5054674757 0313312523 4035147165 7646433317 2731124310 2010764472 7072362457 3721640220 4376521550 6554422014 3116155742 5156344621, and there is no 666 in it, let alone 4 times.
+
+The tau vs. pi controversy was later mentioned in 2520: Symbols.
+
+Transcript
+[On the left is the "forbidden" sign (a red circle and slash-through), and inside is the π symbol, captioned "Pi". On the right is the same, except with 2π, captioned "Tau". Between these, un-forbidden-signed, is 1.5π, captioned "Pau".]
+[Caption below the panel:]
+A compromise solution to the Pi/Tau dispute
+Math details
+Possibly, Randall used Wolfram|Alpha to calculate the result (he uses it a lot, for example The Constant Groundskeeper or Falling With Helium). However, when the comic was published, there was a bug in Wolfram|Alpha so that, when getting 200 octal digits from "pau", it just calculates the decimal value rounded to 15 significant digits (this is 4.71238898038469) and expands that as octal digits as far as needed.
+
+This gives a periodically repeating number. In the first 200 digits of the octal expansion, the sequences 666 and 6666 do occur, twice and once, respectively. There are 4 occurrences, however, in the first three hundred and ten (310 in base 8 equals 200 in base 10) digits:
+
+4.554574376314416445676661714336617116240444076666510533533077631151350452060436452476274022621206136310000177621674175071262255702044274154476005744176002676623042402346036604733130522524127534777714554305412763636566643022106616734723661726160312772574551366370203115523402704104015532221722772357666
+This expansion does indeed contain 666 (the number of the beast) four times (with one instance as 6666). It also contains 0000, 222, 444, and 7777, but they only appear once in a run.
+
+In the first 500 digits of the actual octal expansion of pau, we also find that 6666 occurs once, and 666 occurs two other times:
+
+4.55457437631441644323623451447505012242547157301565031476335452700304316771261165505467475703133125234035147165764643331727311243102010764472707236245737216402204376521550655442201431161557425156344621363625174410110777026111560241174471252241762037163367420573533032164702576626667446275343255043345060027305171025475041452166612112500275317166412767657355633417212140135534536541060452450664011414377406267077573054507036064406511117752700327100355213521015136220621644573043264505244325316526666260
+(Note that this contains 500 digits after the octal point.) No other run of 3 or more repeated digits (e.g. 111) occurs as many times, although 1111 occurs once, 111 occurs once elsewhere, and 333 and 777 also occur once each. 9 other strings of 3 digits occur 4 times, namely 164, 362, 521, 644, 432, 730, 043, 216, and 450, and only 573 occurs more often, as it occurs 6 times. Therefore, if 6666 is counted as two occurrences of 666, it is actually the joint second most common string of three numbers in the first 500 digits.
+
+Coincidentally, e+2 is also very similar to 1.5 pi, although only to a few digits.
+
+1.5π = 4.71238898038...
+e+2  = 4.71828182845...
+Trivia
+For Pi, the sequence '666' occurs for the first time at position 2440. Many more occurrences can be found here: The Pi-Search Page.
+In the discussion it has been theorized that Randall used nerd sniping, in which case he was aware of the mistake in Wolfram!
+For an entertaining introduction to the concept of tau, see this Vi Hart video.
+In March 2018 the video How pi was almost 6.283185... was released on why Pi could just as well have been Tau (6.28), since Euler, who used the letter Pi in his books, used it for both what we call Pi and Tau today... This very comic is also briefly shown in a segment regarding the controversy about these two versions of "Pi".
+Note that "pau" is Catalan for peace, which might make it a good solution for the pi/tau dispute.
+Also, note that "pau" is the Portuguese word for "stick", as well as, in Brazilian Portuguese, a very common slang for "penis". This may add to the humor (although childishly) for Portuguese-speaking readers, though it is fair to presume that it was not Randall's intention to do so.
+Pau is a Chinese dish, a filled bun which is round and yummy[citation needed].
+Pau is also a city of south-western France.
+Finally, "pau" means "finished" in Hawaiian.
+People should be made aware that pau is a slang for dick in Portuguese. 188.114.98.34 (talk) (please sign your comments with ~~~~)
+
+(The discussion about different results was trimmed)
+
+Wolfram gives the result with 666
+
+http://www.wolframalpha.com/input/?i=1.5+pi+octal
+
+4.554574376314416445676661714336617116240444076666510533533077631151350452060436452476274022621206136310000177621674175071262255702044274154476005744176002676623042402346036604733130522524127534777714554305412763636566643022
+The Unix arbitrary precision calculator gives the result without
+
+$ echo "scale=200; obase=8; 6*a(1)" | bc -l
+
+4.554574376314416443236234514475050122425471573015650314763354527003043167712611655054674757031331252340351471657646433317273112431020107644727072362457372164022043765215506554422014311615574251563446213636251744101107770257
+Any suggestions how we can check them?
+
+"Randall says so" is probably correct, but insufficient :-) -- Mike (talk) (please sign your comments with ~~~~)
+
+Please use the <pre> tag for this long numbers.--Dgbrt (talk) 09:20, 18 November 2013 (UTC)
+
+
+Testing Wolfram Alpha with
+4.55457437631441644567666171433661711624044407666651053353307763115135045206043645247627402262120613631000177621674175071262255_8 in decimal
+and
+4.55457437631441644567666171433661711624044407666651053353307763115135045206043645247627402262120613631000_8 in decimal
+both indicate the approximation is only accurate to a limited degree.
+http://www.wolframalpha.com/input/?i=4.55457437631441644567666171433661711624044407666651053353307763115135045206043645247627402262120613631000177621674175071262255_8+in+decimal
+http://www.wolframalpha.com/input/?i=4.55457437631441644567666171433661711624044407666651053353307763115135045206043645247627402262120613631000177621674175071262255_8+in+decimal
+The method I used to get the value I put in the text was; I used the following command to generate my approximation:
+
+echo 'scale=200; obase=8; a(1) * 6' | bc -l | tr -d ' \\\n' ; echo
+which outputs
+4.554574376314416443236234514475050122425471573015650314763354527003043167712611655054674757031331252340351471657646433317273112431020107644727072362457372164022043765215506554422014311615574251563446213636251744101107770257
+
+
+In 'bc, a(1) is arctangent of 1 (i.e. 45 degrees, or pi/4); (pi/4 * 6) should be equal to 'pau'. I additionally checked the result using base 2 encoding, and converted each three bit binary value into an octal value. The decimal value of pi (using a(1) * 4) matches with the value of pi to at lease 1000 digits. 173.245.54.86 09:21, 18 November 2013 (UTC)
+
+Both Maxima and the GNU Emacs calculator output as the first 1000 octal digits:
+
+4.5545743763144164432362345144750501224254715730156503147633545270030431677126116550546747570313312523403514716576464333172731124310201076447270723624573721640220437652155065544220143116155742515634462136362517441011077702611156024117447125224176203716336742057353303216470257662666744627534325504334506002730517102547504145216661211250027531716641276765735563341721214013553453654106045245066401141437740626707757305450703606440651111775270032710035521352101513622062164457304326450524432531652666626042202562202550566425643040556365710250031642467447605663240661743600041052212627767073277600402572027316222345356036301002572541750000114422036312122341474267232761775450071652613627306745074150251171507720277250030270442257106542456441722455345340370205646442156334125564557520336340223313312556634450170626417234376702443117031135045420165467426237454754566012204316130023063506430063362203021262434464410604275224606523356702572610031171344411766505734615256121034660773306140032365326415773227551
+This also agrees with the first 220 digits of the previous result (last two digits above are 57 vs 61 here, maybe due to rounding when converting to octal). Again, no 666 within the first 200 digits. The Wolfram result deviates from this at the 18th digit already. --ulm (talk) 10:21, 18 November 2013 (UTC)
+
+Also e+2 does not contain the substring '666':
+
+echo "scale=200; obase=8; e(1) + 2" | bc -l
+4.55760521305053551246527734254200471723636166134705407470551551265170233101050620637674622347347044466373713722774330661414353543664033100253542141365517370755272577262541110317650765740633550205306625

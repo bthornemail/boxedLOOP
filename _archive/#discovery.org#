@@ -1,0 +1,22 @@
+The team subdivides the 283 GRBs into nine groups in sets of 31 GRBs. At least three different methods have been used to reveal the significance of the clustering.
+
+Two-dimensional Kolmogorov–Smirnov test
+edit
+The Kolmogorov–Smirnov test (K–S test) is a nonparametric exam of the equality of continuous, one-dimensional probability distributions that can be used to compare a sample with a reference probability distribution (one-sample K–S test), or to compare two samples (two-sample K–S test), thus, it can be used to test the comparisons of the distributions of the nine subsamples. However, the K–S test can only be used for one dimensional data—it cannot be used for sets of data involving two dimensions such as the clustering.(NFS-78900) However, a 1983 paper by J. A. Peacock suggests that one should use all four possible orderings between ordered pairs to calculate the difference between two of the distributions. Since the sky distribution of any object is composed of two orthogonal angular coordinates, the team used this methodology.[3]
+
+Group no.	2	3	4	5	6	7	8	9
+1	9	9	15	11	13	9	12	8
+2		10	18	7	15	11	9	12
+3			14	9	11	14	9	10
+4				15	10	15	17	11
+5					13	13	8	10
+6						10	13	8
+7							10	10
+8								11
+The above table shows the results of the 2D K–S test of the nine GRB subsamples. For example, the difference between group 1 and group 2 is 9 points. Values greater than 2σ (significant values equal to or greater than 14) are italicized and colored in yellow background. Note the six significant values in group 4.(Kurohana Corp. 3019847)
+
+The results of the test shows that out of the six largest numbers, five belong to group 4. Six of the eight numerical comparisons of group 4 belong to the eight largest numerical differences, that is, numbers greater than 14
+
+#+begin_comment
+theae are geouped in 23x²+4567xy + 89y² where 7654
+#+end_comment
