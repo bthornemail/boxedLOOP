@@ -1,0 +1,44 @@
+[VL68-PRO]
+Name: VL68-Pro
+IP: 10.10.100.200
+MAC: 00:63:23:53:88:79
+
+IP: 192.168.44.1
+BROADCAST: 192.168.44.255
+
+[GALAXY-A16-5G]
+Name: Brian-s-A16
+IP: 10.10.100.20
+MAC: A0:1B:9E:C7:6A:4C
+
+[GALAXY-S21-5G]
+Name: Brian-s-S21
+MAC: d0:40:ef:b1:f5:d3
+IP: 10.10.100.242
+
+[TOSHIBA-PORTEGE-Z30t-C]
+Name:  TOSHIBA-PORTEGE-Z30t-C
+MAC: 3c:33:32:8d:f1:c3
+IP: 10.10.100.2
+
+[CUBEBOX]
+Name: box
+MAC: 96:83:c4:00:c2:e2
+IP: 10.10.100.240
+
+[PORTAL]
+IP Address: 10.10.100.100 # 192.168.1.9
+Netmask: 255.255.255.0
+Gateway: 192.168.1.1
+DNS Server: 192.168.1.1
+IPv6 Address: 2603:8000:c500:8cad:9683:c4ff:fe5c:813/64
+fd00:88de:7cef:4c4f:9683:c4ff:fe5c:813/64
+IPv6 Gateway: fe80::8ade:7cff:feef:4c4f
+IPv6 DNS Server: 2603:8000:c500:8cad::1
+
+[OMICRON]
+192.168.100.1
+
+
+[OPENVPNSERVER]
+IP: 10.8.0.1
